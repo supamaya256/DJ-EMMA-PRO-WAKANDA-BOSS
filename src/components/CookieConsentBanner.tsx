@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cookie, ShieldCheck, X, Check, Settings2, ExternalLink } from 'lucide-react';
-import { ActiveTab } from '../types';
+import { Cookie, X, Settings2 } from 'lucide-react';
 
 interface CookieConsentBannerProps {
   onNavigateToPrivacy: () => void;
@@ -13,7 +12,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
   isOpenPreferences = false,
   onClosePreferences,
 }) => {
-  const [hasConsented, setHasConsented] = useState<boolean>(true); // default true until checked to prevent layout jump
+  const [hasConsented, setHasConsented] = useState<boolean>(true);
   const [showPreferences, setShowPreferences] = useState(false);
   const [analyticsCookies, setAnalyticsCookies] = useState(true);
   const [advertisingCookies, setAdvertisingCookies] = useState(true);
@@ -64,124 +63,133 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
     saveConsent(false, false);
   };
 
-  // If user has consented and preferences modal is not explicitly open, render nothing
   if (hasConsented && !showPreferences) return null;
 
   return (
     <>
-      {/* 1. Main Bottom Cookie Notification Banner */}
+      {/* 1. Bottom Cookie Notification Banner */}
       {!hasConsented && !showPreferences && (
         <aside
           aria-label="Cookie and Privacy Consent"
-          className="fixed bottom-0 inset-x-0 z-40 p-3 sm:p-4 bg-gradient-to-t from-black via-[#060b1b]/98 to-[#0a1228]/95 backdrop-blur-2xl border-t border-amber-400/40 shadow-[0_-10px_40px_rgba(0,0,0,0.9)] animate-in slide-in-from-bottom duration-300"
+          className="fixed bottom-4 inset-x-4 max-w-5xl mx-auto z-40 p-4 sm:p-5 rounded-xl bg-[#ffffff]/95 backdrop-blur-xl border border-[rgba(16,41,26,0.2)] text-[#10291a] shadow-2xl"
         >
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
-            
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-start gap-3 text-left">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5">
-                <Cookie className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-lg bg-[#10291a] text-[#c6f35c] flex items-center justify-center shrink-0 mt-0.5">
+                <Cookie className="w-4 h-4" />
               </div>
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black tracking-wide text-white uppercase font-display">
-                    Cookie & Advertising Notice
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold tracking-wide text-[#10291a] uppercase">
+                    Cookie &amp; Advertising Notice
                   </span>
-                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 uppercase">
-                    Google AdSense Ready
-                  </span>
+                  <span className="moss-chip">Google AdSense Ready</span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed max-w-3xl">
-                  We and verified advertising partners (including <strong className="text-white">Google AdSense</strong>) use cookies and anonymous device identifiers to keep music streaming free, analyze traffic, and deliver non-intrusive, relevant advertisements in compliance with the Google Publisher and EU User Consent policies.
+                <p className="text-xs text-[#4a5a4f] leading-relaxed max-w-3xl">
+                  We and verified advertising partners (including{' '}
+                  <strong className="text-[#10291a]">Google AdSense</strong>) use cookies and
+                  anonymous device identifiers to keep music streaming free, analyze traffic, and
+                  deliver non-intrusive, relevant advertisements in compliance with the Google
+                  Publisher and EU User Consent policies.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto justify-end">
               <button
+                type="button"
                 onClick={onNavigateToPrivacy}
-                className="cursor-pointer px-3 py-1.5 rounded-full text-[11px] text-amber-300 hover:text-white transition underline"
+                className="cursor-pointer px-3 py-1.5 text-xs text-[#10291a] hover:text-[#4f8a12] transition underline underline-offset-4 font-semibold"
               >
                 Learn More
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowPreferences(true)}
-                className="cursor-pointer px-3 py-1.5 rounded-full royal-glass-card text-slate-200 hover:text-white hover:border-amber-400 text-xs font-semibold transition"
+                className="cursor-pointer px-3.5 py-2 studio-btn-outline text-xs"
               >
                 Preferences
               </button>
 
               <button
+                type="button"
                 onClick={handleDeclineNonEssential}
-                className="cursor-pointer px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold transition"
+                className="cursor-pointer px-3.5 py-2 rounded-md bg-[#e7ebe8] hover:bg-[#dfe3e0] text-[#10291a] font-mono text-xs font-medium uppercase tracking-wider transition"
               >
                 Decline Non-Essential
               </button>
 
               <button
+                type="button"
                 onClick={handleAcceptAll}
-                className="cursor-pointer px-4 py-1.5 rounded-full gold-btn text-xs font-extrabold uppercase tracking-wider"
+                className="cursor-pointer px-5 py-2 studio-btn-ink text-xs"
               >
                 Accept All
               </button>
             </div>
-
           </div>
         </aside>
       )}
 
       {/* 2. Granular Cookie Preferences Modal */}
       {showPreferences && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-3xl royal-glass-card p-6 sm:p-8 text-white shadow-2xl border-2 border-amber-400/50 space-y-5 max-h-[90vh] overflow-y-auto no-scrollbar">
-            
-            {/* Close Button */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#10291a]/75 backdrop-blur-md">
+          <div className="relative w-full max-w-lg rounded-2xl bg-[#ffffff] p-6 sm:p-8 text-[#10291a] shadow-2xl border border-[rgba(16,41,26,0.2)] space-y-5 max-h-[90vh] overflow-y-auto scrollbar-none">
             <button
-              onClick={() => { setShowPreferences(false); onClosePreferences?.(); }}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white hover:bg-white/20 transition cursor-pointer"
+              type="button"
+              onClick={() => {
+                setShowPreferences(false);
+                onClosePreferences?.();
+              }}
+              aria-label="Close cookie preferences"
+              className="cursor-pointer absolute top-4 right-4 w-8 h-8 rounded-full bg-[#e7ebe8] hover:bg-[#c6f35c] text-[#10291a] flex items-center justify-center transition"
             >
               <X className="w-4 h-4" />
             </button>
 
-            {/* Modal Title */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-[#10291a] text-[#c6f35c] flex items-center justify-center shrink-0">
                 <Settings2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base sm:text-lg font-bold gold-chrome-text font-display uppercase">
-                  Cookie & Advertising Preferences
+                <h3 className="text-base sm:text-lg font-semibold tracking-tight text-[#10291a]">
+                  Cookie &amp; Advertising Preferences
                 </h3>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-[#6a7a6f]">
                   Manage how DJ EMMA PRO and third-party vendors process data.
                 </p>
               </div>
             </div>
 
-            {/* Cookie Categories */}
             <div className="space-y-3 pt-2 text-xs">
-              
-              {/* Category 1: Strictly Necessary */}
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+              {/* Category 1 */}
+              <div className="p-4 rounded-xl bg-[#f6f7f4] border border-[rgba(16,41,26,0.12)] flex items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-white uppercase">Essential Platform Cookies</span>
-                    <span className="px-2 py-0.5 rounded text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-[#10291a] uppercase">
+                      Essential Platform Cookies
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#10291a] text-[#c6f35c] uppercase">
                       ALWAYS ACTIVE
                     </span>
                   </div>
-                  <p className="text-slate-400 text-[11px]">
-                    Required for core website security, audio playback continuity, and administrator sessions. Cannot be disabled.
+                  <p className="text-[#4a5a4f] text-xs">
+                    Required for core website security, audio playback continuity, and administrator
+                    sessions. Cannot be disabled.
                   </p>
                 </div>
               </div>
 
-              {/* Category 2: Analytics & Stream Metrics */}
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+              {/* Category 2 */}
+              <div className="p-4 rounded-xl bg-[#f6f7f4] border border-[rgba(16,41,26,0.12)] flex items-center justify-between gap-3">
                 <div className="space-y-1 pr-2">
-                  <span className="font-bold text-white uppercase">Analytics & Stream Counting</span>
-                  <p className="text-slate-400 text-[11px]">
-                    Measures popular DJ mixes and overall listener counts to improve future mixtapes.
+                  <span className="font-semibold text-[#10291a] uppercase">
+                    Analytics &amp; Stream Counting
+                  </span>
+                  <p className="text-[#4a5a4f] text-xs">
+                    Measures popular DJ mixes and overall listener counts to improve future
+                    mixtapes.
                   </p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -191,19 +199,24 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
                     onChange={(e) => setAnalyticsCookies(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                  <div className="w-11 h-6 bg-[#dfe3e0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#4f8a12]" />
                 </label>
               </div>
 
-              {/* Category 3: Google AdSense & Personalized Ads */}
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+              {/* Category 3 */}
+              <div className="p-4 rounded-xl bg-[#f6f7f4] border border-[rgba(16,41,26,0.12)] flex items-center justify-between gap-3">
                 <div className="space-y-1 pr-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-white uppercase">Google AdSense Advertising</span>
-                    <span className="text-[10px] text-amber-300 font-mono">(Google Certified)</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold text-[#10291a] uppercase">
+                      Google AdSense Advertising
+                    </span>
+                    <span className="text-[10px] text-[#4f8a12] font-mono font-bold">
+                      (Google Certified)
+                    </span>
                   </div>
-                  <p className="text-slate-400 text-[11px]">
-                    Allows Google and its partners to serve relevant ads. When disabled, you will still see ads, but they will be non-personalized.
+                  <p className="text-[#4a5a4f] text-xs">
+                    Allows Google and its partners to serve relevant ads. When disabled, you will
+                    still see ads, but they will be non-personalized.
                   </p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -213,31 +226,28 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
                     onChange={(e) => setAdvertisingCookies(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                  <div className="w-11 h-6 bg-[#dfe3e0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#4f8a12]" />
                 </label>
               </div>
-
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center justify-between pt-2 border-t border-white/10 gap-3">
+            <div className="flex items-center justify-between pt-3 border-t border-[rgba(16,41,26,0.12)] gap-3">
               <button
+                type="button"
                 onClick={onNavigateToPrivacy}
-                className="cursor-pointer text-xs text-amber-300 hover:text-white underline"
+                className="cursor-pointer text-xs font-mono uppercase tracking-wider text-[#10291a] hover:text-[#4f8a12] underline underline-offset-4"
               >
                 Full Privacy Policy
               </button>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => saveConsent(analyticsCookies, advertisingCookies)}
-                  className="cursor-pointer px-5 py-2 rounded-full gold-btn text-xs font-black uppercase tracking-wider shadow-lg"
-                >
-                  Save My Preferences
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => saveConsent(analyticsCookies, advertisingCookies)}
+                className="cursor-pointer px-5 py-2.5 studio-btn-ink text-xs"
+              >
+                Save My Preferences
+              </button>
             </div>
-
           </div>
         </div>
       )}

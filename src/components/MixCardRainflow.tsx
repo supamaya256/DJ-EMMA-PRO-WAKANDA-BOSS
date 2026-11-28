@@ -81,18 +81,18 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
 
   return (
     <article
-      className={`group flex flex-col bg-[#16072b] border transition-all duration-300 overflow-hidden shadow-[0_18px_42px_rgba(4,1,14,0.85)] ${
+      className={`group flex flex-col bg-[#ffffff] rounded-xl border transition-colors duration-300 overflow-hidden ${
         isThisPlaying
-          ? 'border-[#ec1d64] shadow-[0_18px_48px_rgba(236,29,100,0.3)]'
-          : 'border-[#ec1d64]/25 hover:border-[#ec1d64]/75'
+          ? 'border-[#4f8a12] shadow-md'
+          : 'border-[rgba(16,41,26,0.12)] hover:border-[#10291a]'
       }`}
     >
-      {/* Square Cover Visual Frame */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e041f]">
+      {/* Artwork Frame */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#dfe3e0]">
         {imgBroken || !mix.coverUrl ? (
-          <div className="w-full h-full bg-gradient-to-br from-[#2d0c54] via-[#17062e] to-[#0e041f] flex flex-col items-center justify-center p-4 text-center">
-            <Disc3 className="w-12 h-12 text-[#ec1d64] mb-2" />
-            <span className="font-bold text-sm uppercase tracking-wide text-white line-clamp-2">
+          <div className="w-full h-full bg-[#e7ebe8] flex flex-col items-center justify-center p-4 text-center">
+            <Disc3 className="w-10 h-10 text-[#4f8a12] mb-2" />
+            <span className="font-semibold text-sm uppercase tracking-wide text-[#10291a] line-clamp-2">
               {mix.title}
             </span>
           </div>
@@ -106,67 +106,68 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
           />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#120426] via-black/25 to-transparent opacity-85 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#10291a]/75 via-transparent to-transparent opacity-85 pointer-events-none" />
 
-        {/* Clean Duration Tag */}
-        <span className="absolute bottom-3 right-3 px-2 py-0.5 text-[11px] font-mono tabular-nums font-bold bg-black/80 text-pink-200 border border-[#ec1d64]/45">
+        {/* Duration Readout */}
+        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded text-[11px] font-mono tabular-nums font-medium bg-[#10291a] text-[#c6f35c]">
           {mix.duration}
         </span>
 
-        {/* Active Inline Play Trigger Overlay */}
+        {/* Active Play Trigger */}
         <button
+          type="button"
           onClick={handlePlayToggle}
           aria-label={isThisPlaying ? `Pause ${mix.title}` : `Play ${mix.title}`}
-          className={`cursor-pointer absolute bottom-3 left-3 px-4 py-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`cursor-pointer absolute bottom-3 left-3 px-4 py-2 rounded-md flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider transition-colors ${
             isThisPlaying
-              ? 'bg-[#ec1d64] text-white shadow-[0_0_20px_rgba(236,29,100,0.65)]'
-              : 'bg-[#1c0833]/95 hover:bg-[#ec1d64] text-white border border-[#ec1d64]/60'
+              ? 'bg-[#c6f35c] text-[#10291a]'
+              : 'bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a]'
           }`}
         >
           {isThisPlaying ? (
             <>
               <div className="flex items-end gap-0.5 h-3">
-                <span className="w-0.5 h-3 bg-white eq-bar-1" />
-                <span className="w-0.5 h-3 bg-white eq-bar-2" />
-                <span className="w-0.5 h-3 bg-white eq-bar-3" />
+                <span className="w-0.5 h-3 bg-[#10291a] eq-bar-1" />
+                <span className="w-0.5 h-3 bg-[#10291a] eq-bar-2" />
+                <span className="w-0.5 h-3 bg-[#10291a] eq-bar-3" />
               </div>
-              <Pause className="w-3.5 h-3.5 fill-white" />
+              <Pause className="w-3.5 h-3.5 fill-current" />
               <span>PAUSE</span>
             </>
           ) : (
             <>
-              <Play className="w-3.5 h-3.5 fill-white" />
+              <Play className="w-3.5 h-3.5 fill-current" />
               <span>LISTEN</span>
             </>
           )}
         </button>
       </div>
 
-      {/* Subtle Slim Inline Progress Strip ONLY while active */}
+      {/* Inline Audio Progress Bar when active */}
       {isCurrent && (
-        <div className="w-full h-[3px] bg-white/10">
+        <div className="w-full h-[3px] bg-[rgba(16,41,26,0.12)]">
           <div
-            className="h-full bg-gradient-to-r from-[#00d4ff] via-[#8b5cf6] to-[#ec1d64] transition-[width] duration-200"
+            className="h-full bg-[#4f8a12] transition-[width] duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       )}
 
-      {/* Content & Direct Download / Interactions */}
+      {/* Details & Interactive Controls */}
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-pink-300">
-            <span>{mix.genre}</span>
-            <span aria-hidden="true" className="text-white/40">·</span>
-            <span className="text-purple-200/70">{formatDate(mix.createdAt)}</span>
+          <div className="flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-wider text-[#6a7a6f]">
+            <span className="text-[#4f8a12] font-semibold">{mix.genre}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatDate(mix.createdAt)}</span>
           </div>
 
-          <h3 className="font-bold text-lg text-white group-hover:text-pink-300 transition leading-snug line-clamp-2">
+          <h3 className="font-semibold text-lg text-[#10291a] group-hover:text-[#4f8a12] transition-colors leading-snug line-clamp-2 tracking-tight">
             {mix.title}
           </h3>
 
           {mix.description && (
-            <p className="text-xs text-purple-100/75 leading-relaxed line-clamp-2">
+            <p className="text-xs text-[#2c4434] leading-relaxed line-clamp-2">
               {mix.description}
             </p>
           )}
@@ -174,13 +175,14 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
 
         {/* Optional Expandable Tracklist for Nonstops */}
         {tracklist.length > 0 && (
-          <div className="border-t border-white/10 pt-2.5">
+          <div className="border-t border-[rgba(16,41,26,0.1)] pt-2.5">
             <button
+              type="button"
               onClick={() => setIsTracklistOpen((prev) => !prev)}
-              className="cursor-pointer flex items-center justify-between w-full text-xs font-semibold text-pink-300 hover:text-white transition"
+              className="cursor-pointer flex items-center justify-between w-full font-mono text-xs font-medium uppercase tracking-wider text-[#10291a] hover:text-[#4f8a12] transition"
             >
               <span className="flex items-center gap-1.5">
-                <ListMusic className="w-3.5 h-3.5 text-[#ec1d64]" />
+                <ListMusic className="w-3.5 h-3.5 text-[#4f8a12]" />
                 <span>Tracklist ({tracklist.length})</span>
               </span>
               {isTracklistOpen ? (
@@ -191,7 +193,7 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
             </button>
 
             {isTracklistOpen && (
-              <div className="mt-2 p-2.5 bg-black/40 border border-white/10 max-h-28 overflow-y-auto space-y-1 text-[11px] text-purple-100/80">
+              <div className="mt-2 p-2.5 rounded-md bg-[#f6f7f4] border border-[rgba(16,41,26,0.12)] max-h-28 overflow-y-auto space-y-1 text-[11px] text-[#10291a]">
                 {tracklist.map((tr, i) => (
                   <div key={i} className="truncate">
                     {tr}
@@ -202,27 +204,29 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
           </div>
         )}
 
-        {/* Footer: Real Download + Plays + Like + Comment + Share */}
-        <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-3 text-purple-200/80">
-            <span className="font-mono tabular-nums text-[11px] text-pink-200">
+        {/* Footer: Genuine Plays + Like + Comment + Share + MP3 Download */}
+        <div className="pt-3 border-t border-[rgba(16,41,26,0.1)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-3 text-[#6a7a6f]">
+            <span className="font-mono tabular-nums text-[11px] font-medium text-[#10291a]">
               {mix.playsCount} plays
             </span>
 
             <button
+              type="button"
               onClick={() => onLike(mix.id)}
               className={`cursor-pointer flex items-center gap-1 transition ${
-                isLiked ? 'text-[#ff4f8d] font-bold' : 'text-purple-200 hover:text-pink-300'
+                isLiked ? 'text-[#4f8a12] font-semibold' : 'text-[#2c4434] hover:text-[#4f8a12]'
               }`}
               title={isLiked ? 'Unlike' : 'Like'}
             >
-              <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#ec1d64] text-[#ec1d64]' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#4f8a12] text-[#4f8a12]' : ''}`} />
               <span className="tabular-nums">{mix.likesCount}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => onOpenComments?.(mix.id, trackType, mix.title)}
-              className="cursor-pointer flex items-center gap-1 text-purple-200 hover:text-pink-300 transition"
+              className="cursor-pointer flex items-center gap-1 text-[#2c4434] hover:text-[#4f8a12] transition"
               title="Comments"
             >
               <MessageSquare className="w-3.5 h-3.5" />
@@ -230,12 +234,13 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={handleShare}
-              className="cursor-pointer text-purple-200 hover:text-pink-300 transition"
+              className="cursor-pointer text-[#2c4434] hover:text-[#4f8a12] transition"
               title="Share link"
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-[#4f8a12]" />
               ) : (
                 <Share2 className="w-3.5 h-3.5" />
               )}
@@ -246,7 +251,7 @@ export const MixCardRainflow: React.FC<MixCardRainflowProps> = ({
             <a
               href={`/.netlify/functions/download-audio?url=${encodeURIComponent(mix.audioUrl)}&title=${encodeURIComponent(mix.title)}`}
               download={`${mix.title.replace(/[^a-zA-Z0-9._-]/g, '_')}.mp3`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#230b47] hover:bg-[#ec1d64] text-white text-[11px] font-bold uppercase tracking-wider border border-[#ec1d64]/45 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a] font-mono text-[11px] font-medium uppercase tracking-wider transition"
               title={`Download ${mix.title}`}
             >
               <Download className="w-3.5 h-3.5" />

@@ -4,7 +4,6 @@ import {
   Music,
   Disc3,
   Heart,
-  ChevronRight,
   Newspaper,
   Share2,
   Calendar,
@@ -16,12 +15,16 @@ import {
   Play,
   Pause,
   Download,
+  Search,
 } from 'lucide-react';
 import { LiveMix, NonstopMix, NewsPost, ArtistInfo, ActiveTab } from '../types';
 import { isItemLikedByVisitor } from '../lib/visitor';
 import { AdSenseBannerSlot } from './AdSenseBannerSlot';
 import { ScrollReveal } from './ScrollReveal';
 import { MixCardRainflow } from './MixCardRainflow';
+import { GallerySection } from './GallerySection';
+import { AboutSection } from './AboutSection';
+import { ContactSection } from './ContactSection';
 import { useAudio } from '../context/AudioContext';
 
 interface HomeSectionProps {
@@ -29,6 +32,7 @@ interface HomeSectionProps {
   nonstops: NonstopMix[];
   newsPosts: NewsPost[];
   artist: ArtistInfo;
+  isAdmin: boolean;
   onNavigate: (tab: ActiveTab) => void;
   onLikeMix: (id: string, type: 'live' | 'nonstop') => void;
   onLikeNews: (id: string) => void;
@@ -42,6 +46,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
   nonstops,
   newsPosts = [],
   artist,
+  isAdmin,
   onNavigate,
   onLikeMix,
   onLikeNews,
@@ -52,12 +57,34 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
   const { currentTrack, isPlaying, playTrack, togglePlay } = useAudio();
   const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<NewsPost | null>(null);
+  const [liveSearch, setLiveSearch] = useState('');
+  const [liveGenre, setLiveGenre] = useState('ALL');
+  const [nonstopSearch, setNonstopSearch] = useState('');
 
   const publishedNews = newsPosts.filter((p) => p.isPublished);
   const publishedLive = liveMixes.filter((m) => m.isPublished);
   const publishedNonstops = nonstops.filter((n) => n.isPublished);
 
-  // Latest Mixtapes combines newest published releases across Live Mixes and Nonstops
+  const liveGenres = ['ALL', ...Array.from(new Set(publishedLive.map((m) => m.genre || 'Afrobeats')))];
+  const filteredLive = publishedLive.filter((mix) => {
+    const q = liveSearch.toLowerCase();
+    const matchesSearch =
+      mix.title.toLowerCase().includes(q) ||
+      mix.description.toLowerCase().includes(q) ||
+      mix.genre.toLowerCase().includes(q);
+    const matchesGenre = liveGenre === 'ALL' || mix.genre === liveGenre;
+    return matchesSearch && matchesGenre;
+  });
+
+  const filteredNonstops = publishedNonstops.filter((item) => {
+    const q = nonstopSearch.toLowerCase();
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.genre.toLowerCase().includes(q)
+    );
+  });
+
   const latestMixtapes = [
     ...publishedLive.map((m) => ({ ...m, releaseKind: 'live' as const })),
     ...publishedNonstops.map((n) => ({ ...n, releaseKind: 'nonstop' as const })),
@@ -91,603 +118,528 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
   };
 
   return (
-    <div className="w-full text-white pb-20 space-y-20 sm:space-y-24">
-
+    <div className="w-full bg-[#e7ebe8] text-[#10291a]">
       {/* ==================================================================== */}
-      {/* VISUAL SECTION ONE: LARGE DJ EMMA PRO WAKANDA STAGE PRESENTATION     */}
+      {/* 03 / OFFICIAL LATEST NEWS & UPDATES (#news)                          */}
       {/* ==================================================================== */}
-      <section className="relative w-full py-14 sm:py-20 bg-[#120526] border-b border-[#ec1d64]/20 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute -left-24 top-1/2 -translate-y-1/2 w-[460px] h-[460px] rounded-full blur-[120px] opacity-30 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #ec1d64 0%, transparent 70%)' }}
-        />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Large Prominent Portrait with Neon Magenta Architectural Frame */}
-          <ScrollReveal className="lg:col-span-6">
-            <div className="relative p-3 sm:p-4">
-              <div
-                aria-hidden="true"
-                className="absolute inset-4 -translate-x-3 translate-y-3 border-[5px] border-[#ec1d64] pointer-events-none"
-              />
-              <div className="relative z-10 overflow-hidden bg-[#0e041f] border border-white/15 shadow-[0_24px_60px_rgba(4,1,14,0.9)]">
-                <img
-                  src="/assets/aistudio/1000355629_1467eab5.png"
-                  alt="DJ EMMA PRO - The Wakanda Boss"
-                  className="w-full h-auto max-h-[540px] object-cover object-top block"
-                />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Editorial Presentation Copy */}
-          <ScrollReveal delayMs={100} className="lg:col-span-6 space-y-5">
-            <span className="inline-block text-xs font-rainflow-condensed font-bold uppercase tracking-[0.26em] text-[#ec1d64]">
-              01 · THE WAKANDA BOSS EXPERIENCE
-            </span>
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white leading-[1.02] uppercase">
-              Signature Club Energy & Unstoppable Vibes
-            </h2>
-            <p className="text-sm sm:text-base text-purple-100/85 leading-relaxed">
-              Known across the entertainment scene as <strong className="text-white">THE WAKANDA BOSS</strong>, DJ EMMA PRO delivers crowd-commanding club sets, precision transitions, and studio-mastered party sessions that unite Afrobeats, Dancehall, Amapiano, and Ugandan anthems.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                onClick={() => onNavigate('live-mixes')}
-                className="cursor-pointer gold-btn px-7 py-3.5 font-rainflow-condensed text-xs sm:text-sm font-bold uppercase tracking-[0.18em] inline-flex items-center gap-2"
-              >
-                <span>STREAM LIVE MIXES</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => onNavigate('gallery')}
-                className="cursor-pointer rainflow-btn-primary px-6 py-3.5 font-rainflow-condensed text-xs sm:text-sm font-bold uppercase tracking-[0.18em]"
-              >
-                VIEW GALLERY
-              </button>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* ==================================================================== */}
-      {/* VISUAL SECTION TWO: LARGE REVERSE BIOGRAPHY & ROOTS PRESENTATION     */}
-      {/* ==================================================================== */}
-      <section className="relative w-full py-12 sm:py-18 bg-[#0e041f] overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-[130px] opacity-25 pointer-events-none"
-          style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)' }}
-        />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Narrative */}
-          <ScrollReveal className="lg:col-span-6 space-y-5 order-2 lg:order-1">
-            <span className="inline-block text-xs font-rainflow-condensed font-bold uppercase tracking-[0.26em] text-[#ec1d64]">
-              02 · SERERE TO KAMPALA, UGANDA
-            </span>
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white leading-[1.02] uppercase">
-              Music Mixing, Branding & Creative Craft
-            </h2>
-            <p className="text-sm sm:text-base text-purple-100/85 leading-relaxed">
-              {artist.bio}
-            </p>
-            <div className="grid grid-cols-2 gap-4 pt-2 border-t border-white/10">
-              <div>
-                <span className="text-[11px] font-rainflow-condensed uppercase tracking-widest text-pink-300 block">
-                  ORIGIN
-                </span>
-                <span className="text-sm font-bold text-white">{artist.origin}</span>
-              </div>
-              <div>
-                <span className="text-[11px] font-rainflow-condensed uppercase tracking-widest text-pink-300 block">
-                  BASE LOCATION
-                </span>
-                <span className="text-sm font-bold text-white">{artist.baseLocation}</span>
-              </div>
-            </div>
-            <div className="pt-2">
-              <button
-                onClick={() => onNavigate('about-me')}
-                className="cursor-pointer rainflow-btn-primary px-7 py-3.5 font-rainflow-condensed text-xs sm:text-sm font-bold uppercase tracking-[0.18em] inline-flex items-center gap-2"
-              >
-                <span>READ FULL BIOGRAPHY</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </ScrollReveal>
-
-          {/* Right Large Visual Photo */}
-          <ScrollReveal delayMs={100} className="lg:col-span-6 order-1 lg:order-2">
-            <div className="relative p-3 sm:p-4">
-              <div
-                aria-hidden="true"
-                className="absolute inset-4 translate-x-3 translate-y-3 border-[5px] border-[#ec1d64] pointer-events-none"
-              />
-              <div className="relative z-10 overflow-hidden bg-[#16072b] border border-white/15 shadow-[0_24px_60px_rgba(4,1,14,0.92)]">
-                <img
-                  src="/assets/aistudio/download_036376fa.jpg"
-                  alt="DJ EMMA PRO Creative Portrait"
-                  className="w-full h-auto max-h-[540px] object-cover object-top block"
-                />
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* ==================================================================== */}
-      {/* VISUAL SECTION THREE: FULL-WIDTH STAGE VISUAL & CREATIVE EMPIRE      */}
-      {/* ==================================================================== */}
-      <section className="relative w-full min-h-[460px] sm:min-h-[520px] flex items-center overflow-hidden border-y border-[#ec1d64]/40 bg-[#14052b]">
-        {/* Full-Width Preserved DJ EMMA PRO Artwork Backdrop */}
-        <img
-          src="/assets/aistudio/WhatsApp_Image_2026-11-12_at_9.07.01_AM_d9477edb.jpeg"
-          alt="DJ EMMA PRO Official Stage Visual"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0e041f]/95 via-[#17062e]/85 to-[#0e041f]/75"
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-5">
-            <span className="inline-block text-xs font-rainflow-condensed font-bold uppercase tracking-[0.26em] text-[#ec1d64]">
-              03 · FULL-SCALE ENTERTAINMENT & DROPS
-            </span>
-            <h2 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white uppercase leading-[0.98]">
-              DJ Drops, Marathon Nonstops & Event Bookings
-            </h2>
-            <p className="text-sm sm:text-base text-purple-100/85 max-w-2xl leading-relaxed">
-              From electrifying club performances and continuous marathon nonstop party sessions to custom studio DJ drops and graphic branding artwork tailored for artists, events, and brands across East Africa.
-            </p>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <button
-                onClick={() => onNavigate('nonstops')}
-                className="cursor-pointer gold-btn px-7 py-3.5 font-rainflow-condensed text-xs sm:text-sm font-bold uppercase tracking-[0.18em]"
-              >
-                EXPLORE NONSTOP MIXES
-              </button>
-              <button
-                onClick={() => onNavigate('contact')}
-                className="cursor-pointer rainflow-btn-primary px-7 py-3.5 font-rainflow-condensed text-xs sm:text-sm font-bold uppercase tracking-[0.18em]"
-              >
-                CONTACT FOR BOOKING
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 flex justify-center lg:justify-end">
-            <div className="w-48 h-48 sm:w-60 sm:h-60 p-3 bg-[#0e041f]/80 border-2 border-[#ec1d64]/65 shadow-[0_0_40px_rgba(236,29,100,0.35)]">
-              <img
-                src="/assets/aistudio/Glossy_DJ_Emma_Pro_Emblem__1__be0e7f62.png"
-                alt="DJ EMMA PRO Official Emblem"
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <AdSenseBannerSlot slotName="DJ EMMA PRO · Official Partner Network" />
-
-      {/* ==================================================================== */}
-      {/* SECTION 4: LATEST NEWS                                               */}
-      {/* ==================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        <ScrollReveal>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#ec1d64]/35 pb-4">
-            <div className="space-y-1">
-              <span className="text-xs font-rainflow-condensed font-bold uppercase tracking-[0.24em] text-[#ec1d64]">
-                OFFICIAL ANNOUNCEMENTS & TOUR DISPATCH
-              </span>
-              <h2 className="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
-                LATEST NEWS
-              </h2>
-            </div>
-
-            <button
-              onClick={() => onNavigate('news')}
-              className="cursor-pointer self-start sm:self-auto inline-flex items-center gap-1.5 font-rainflow-condensed text-xs font-bold uppercase tracking-[0.18em] text-[#ff4f8d] hover:text-white transition"
-            >
-              <span>VIEW ALL NEWS ({publishedNews.length})</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </ScrollReveal>
-
-        {/* Moving Breaking News Ticker */}
-        {publishedNews.length > 0 && (
-          <div
-            className="news-ticker-wrapper relative bg-[#16072b] border border-[#ec1d64]/40 overflow-hidden flex items-center"
-            aria-label="Latest news ticker"
-          >
-            <div className="relative z-10 px-4 py-2 bg-[#ec1d64] text-white font-rainflow-condensed font-bold text-xs uppercase tracking-[0.18em] flex items-center gap-1.5 shrink-0">
-              <Zap className="w-3.5 h-3.5" />
-              <span>LATEST NEWS</span>
-            </div>
-
-            <div className="flex-1 overflow-hidden py-2">
-              <div className="news-ticker-track">
-                {[...publishedNews, ...publishedNews].map((item, idx) => (
-                  <button
-                    key={`${item.id}-${idx}`}
-                    onClick={() => setSelectedArticle(item)}
-                    className="cursor-pointer inline-flex items-center gap-2.5 px-5 text-xs sm:text-sm text-purple-100 hover:text-pink-300 transition whitespace-nowrap"
-                  >
-                    <span className="text-[11px] font-mono text-pink-300 font-bold">
-                      {formatDate(item.createdAt)}
-                    </span>
-                    <span className="font-bold text-white">{item.title}</span>
-                    <span className="text-purple-200/70 max-w-xs truncate hidden sm:inline">
-                      — {item.content}
-                    </span>
-                    <span className="text-[#ec1d64] pl-2" aria-hidden="true">◆</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isLoadingContent && publishedNews.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[0, 1, 2].map((sk) => (
-              <div key={sk} className="h-80 bg-[#16072b] border border-white/10 animate-pulse" />
-            ))}
-          </div>
-        ) : publishedNews.length === 0 ? (
-          <div className="bg-[#16072b] border border-white/10 p-10 text-center space-y-2">
-            <Newspaper className="w-10 h-10 text-[#ec1d64]/60 mx-auto" />
-            <h3 className="text-base font-bold text-white">No News Updates Published Yet</h3>
-            <p className="text-xs text-purple-200/70 max-w-md mx-auto">
-              New announcements from DJ EMMA PRO will appear here automatically once published.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {publishedNews.map((post) => {
-              const isLiked = isItemLikedByVisitor('dj_emma_liked_news', post.id);
-              return (
-                <article
-                  key={post.id}
-                  className="group bg-[#16072b] border border-[#ec1d64]/25 hover:border-[#ec1d64] transition flex flex-col justify-between overflow-hidden shadow-xl"
-                >
-                  <div>
-                    <div
-                      onClick={() => setSelectedArticle(post)}
-                      className="relative aspect-[16/10] w-full overflow-hidden bg-[#0e041f] cursor-pointer"
-                    >
-                      {post.imageUrl ? (
-                        <img
-                          src={post.imageUrl}
-                          alt={post.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover img-smooth-zoom"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#2d0c54] to-[#0e041f] flex items-center justify-center">
-                          <ImageIcon className="w-10 h-10 text-[#ec1d64]/50" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#16072b] via-transparent to-transparent pointer-events-none" />
-                    </div>
-
-                    <div className="p-6 space-y-2.5">
-                      <div className="flex items-center gap-2 text-xs text-pink-300 font-semibold">
-                        <Calendar className="w-3.5 h-3.5 text-[#ec1d64]" />
-                        <span>{formatDate(post.createdAt)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-purple-200/75">THE WAKANDA BOSS</span>
-                      </div>
-
-                      <h3
-                        onClick={() => setSelectedArticle(post)}
-                        className="font-bold text-lg sm:text-xl text-white group-hover:text-pink-300 transition leading-snug cursor-pointer"
-                      >
-                        {post.title}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm text-purple-100/80 leading-relaxed line-clamp-3">
-                        {post.content}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-5 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
-                    <button
-                      onClick={() => setSelectedArticle(post)}
-                      className="cursor-pointer inline-flex items-center gap-1.5 font-rainflow-condensed font-bold uppercase tracking-[0.16em] text-[#ff4f8d] hover:text-white transition"
-                    >
-                      <span>READ MORE</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => onLikeNews(post.id)}
-                        className={`cursor-pointer flex items-center gap-1 transition ${
-                          isLiked ? 'text-[#ec1d64] font-bold' : 'text-purple-200 hover:text-pink-300'
-                        }`}
-                      >
-                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#ec1d64]' : ''}`} />
-                        <span className="tabular-nums">{post.likesCount}</span>
-                      </button>
-
-                      <button
-                        onClick={() => onOpenComments?.(post.id, 'news', post.title)}
-                        className="cursor-pointer flex items-center gap-1 text-purple-200 hover:text-pink-300 transition"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>{commentCounts[post.id] || 0}</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleShareNews(post)}
-                        className="cursor-pointer text-purple-200 hover:text-pink-300 transition"
-                      >
-                        {copiedPostId === post.id ? (
-                          <span className="text-emerald-300 text-[11px] font-bold">Copied!</span>
-                        ) : (
-                          <Share2 className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* ==================================================================== */}
-      {/* SECTION 5: LIVE MIXES                                                */}
-      {/* ==================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        <ScrollReveal>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#ec1d64]/35 pb-4">
-            <div className="space-y-1">
-              <span className="text-xs font-rainflow-condensed font-bold uppercase tracking-[0.24em] text-[#ec1d64]">
-                CLUB PERFORMANCES & RECORDED SESSIONS
-              </span>
-              <h2 className="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
-                LIVE MIXES
-              </h2>
-            </div>
-
-            <button
-              onClick={() => onNavigate('live-mixes')}
-              className="cursor-pointer self-start sm:self-auto inline-flex items-center gap-1.5 font-rainflow-condensed text-xs font-bold uppercase tracking-[0.18em] text-[#ff4f8d] hover:text-white transition"
-            >
-              <span>ALL LIVE MIXES ({publishedLive.length})</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </ScrollReveal>
-
-        {isLoadingContent && publishedLive.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[0, 1, 2].map((sk) => (
-              <div key={sk} className="h-80 bg-[#16072b] border border-white/10 animate-pulse" />
-            ))}
-          </div>
-        ) : publishedLive.length === 0 ? (
-          <div className="bg-[#16072b] border border-white/10 p-10 text-center space-y-2">
-            <Radio className="w-10 h-10 text-[#ec1d64]/60 mx-auto" />
-            <h3 className="text-base font-bold text-white">No Live Mixes Published Yet</h3>
-            <p className="text-xs text-purple-200/70 max-w-md mx-auto">
-              Real live club sets by DJ EMMA PRO will appear here immediately after uploading.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {publishedLive.map((mix) => (
-              <MixCardRainflow
-                key={mix.id}
-                mix={mix}
-                trackType="live"
-                onLike={(id) => onLikeMix(id, 'live')}
-                onOpenComments={onOpenComments}
-                commentCount={commentCounts[mix.id] || 0}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ==================================================================== */}
-      {/* SECTION 6: NONSTOP MIXES                                             */}
-      {/* ==================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        <ScrollReveal>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#ec1d64]/35 pb-4">
-            <div className="space-y-1">
-              <span className="text-xs font-rainflow-condensed font-bold uppercase tracking-[0.24em] text-[#ec1d64]">
-                UNINTERRUPTED MARATHON SESSIONS
-              </span>
-              <h2 className="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
-                NONSTOP MIXES
-              </h2>
-            </div>
-
-            <button
-              onClick={() => onNavigate('nonstops')}
-              className="cursor-pointer self-start sm:self-auto inline-flex items-center gap-1.5 font-rainflow-condensed text-xs font-bold uppercase tracking-[0.18em] text-[#ff4f8d] hover:text-white transition"
-            >
-              <span>ALL NONSTOPS ({publishedNonstops.length})</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </ScrollReveal>
-
-        {isLoadingContent && publishedNonstops.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[0, 1, 2].map((sk) => (
-              <div key={sk} className="h-80 bg-[#16072b] border border-white/10 animate-pulse" />
-            ))}
-          </div>
-        ) : publishedNonstops.length === 0 ? (
-          <div className="bg-[#16072b] border border-white/10 p-10 text-center space-y-2">
-            <Music className="w-10 h-10 text-[#ec1d64]/60 mx-auto" />
-            <h3 className="text-base font-bold text-white">No Nonstop Mixes Published Yet</h3>
-            <p className="text-xs text-purple-200/70 max-w-md mx-auto">
-              Continuous nonstop mixes by DJ EMMA PRO will appear here immediately after uploading.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {publishedNonstops.map((nonstop) => (
-              <MixCardRainflow
-                key={nonstop.id}
-                mix={nonstop}
-                trackType="nonstop"
-                onLike={(id) => onLikeMix(id, 'nonstop')}
-                onOpenComments={onOpenComments}
-                commentCount={commentCounts[nonstop.id] || 0}
-                showTracklist={true}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ==================================================================== */}
-      {/* SECTION 7: LATEST MIXTAPES (TRACKLIST / RELEASE CATALOG)             */}
-      {/* ==================================================================== */}
-      {latestMixtapes.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+      <section
+        id="news"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
           <ScrollReveal>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#ec1d64]/35 pb-4">
-              <div className="space-y-1">
-                <span className="text-xs font-rainflow-condensed font-bold uppercase tracking-[0.24em] text-[#ec1d64]">
-                  COMPLETE RELEASES & DIRECT DOWNLOADS
-                </span>
-                <h2 className="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
-                  LATEST MIXTAPES
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
+              <div className="space-y-2">
+                <span className="moss-chip">03 · DISPATCHES</span>
+                <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
+                  Latest News &amp; Updates
                 </h2>
               </div>
 
-              <span className="font-mono text-xs text-pink-200/80">
-                {latestMixtapes.length} Published Releases
+              <span className="font-mono text-xs uppercase tracking-widest text-[#4a5a4f] tabular-nums">
+                {publishedNews.length} Published Dispatches
               </span>
             </div>
           </ScrollReveal>
 
-          <div className="divide-y divide-white/10 bg-[#16072b] border border-[#ec1d64]/30">
-            {latestMixtapes.map((item, idx) => {
-              const isItemPlaying = currentTrack?.id === item.id && isPlaying;
-              return (
+          {/* Breaking News Marquee Ticker */}
+          {publishedNews.length > 0 && (
+            <div
+              className="news-ticker-wrapper relative rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] overflow-hidden flex items-center"
+              aria-label="Latest news ticker"
+            >
+              <div className="relative z-10 px-4 py-2.5 bg-[#10291a] text-[#c6f35c] font-mono font-medium text-xs uppercase tracking-[0.14em] flex items-center gap-1.5 shrink-0">
+                <Zap className="w-3.5 h-3.5" />
+                <span>LATEST NEWS</span>
+              </div>
+
+              <div className="flex-1 overflow-hidden py-2">
+                <div className="news-ticker-track">
+                  {[...publishedNews, ...publishedNews].map((item, idx) => (
+                    <button
+                      key={`${item.id}-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedArticle(item)}
+                      className="cursor-pointer inline-flex items-center gap-2.5 px-5 text-xs sm:text-sm text-[#10291a] hover:text-[#4f8a12] transition whitespace-nowrap"
+                    >
+                      <span className="text-[11px] font-mono text-[#4f8a12] font-semibold">
+                        {formatDate(item.createdAt)}
+                      </span>
+                      <span className="font-semibold uppercase">{item.title}</span>
+                      <span className="text-[#4a5a4f] max-w-xs truncate hidden sm:inline">
+                        — {item.content}
+                      </span>
+                      <span className="text-[#10291a] pl-2" aria-hidden="true">·</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isLoadingContent && publishedNews.length === 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[0, 1, 2].map((sk) => (
                 <div
-                  key={`${item.releaseKind}-${item.id}`}
-                  className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.03] transition"
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <span className="font-mono text-xs text-[#ec1d64] font-bold w-6 shrink-0">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
+                  key={sk}
+                  className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : publishedNews.length === 0 ? (
+            <div className="studio-surface p-12 text-center space-y-2">
+              <Newspaper className="w-10 h-10 text-[#4f8a12] mx-auto" />
+              <h3 className="text-base font-semibold uppercase text-[#10291a]">
+                No News Updates Published Yet
+              </h3>
+              <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+                New announcements from DJ EMMA PRO will appear here automatically once published.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {publishedNews.map((post) => {
+                const isLiked = isItemLikedByVisitor('dj_emma_liked_news', post.id);
+                return (
+                  <article
+                    key={post.id}
+                    className="group studio-surface hover:border-[#10291a] transition-colors flex flex-col justify-between overflow-hidden"
+                  >
+                    <div>
+                      <div
+                        onClick={() => setSelectedArticle(post)}
+                        className="relative aspect-[16/10] w-full overflow-hidden bg-[#dfe3e0] cursor-pointer"
+                      >
+                        {post.imageUrl ? (
+                          <img
+                            src={post.imageUrl}
+                            alt={post.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover img-smooth-zoom"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-[#e7ebe8] flex items-center justify-center">
+                            <ImageIcon className="w-10 h-10 text-[#4a5a4f]" />
+                          </div>
+                        )}
+                      </div>
 
-                    <div className="w-12 h-12 shrink-0 overflow-hidden bg-[#0e041f] border border-white/15">
-                      {item.coverUrl ? (
-                        <img
-                          src={item.coverUrl}
-                          alt={item.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Disc3 className="w-5 h-5 text-[#ec1d64]" />
+                      <div className="p-5 space-y-2.5">
+                        <div className="flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-wider text-[#6a7a6f]">
+                          <Calendar className="w-3.5 h-3.5 text-[#4f8a12]" />
+                          <span>{formatDate(post.createdAt)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>THE WAKANDA BOSS</span>
                         </div>
-                      )}
-                    </div>
 
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-sm sm:text-base text-white truncate">
-                        {item.title}
-                      </h3>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-purple-200/75">
-                        <span className="text-pink-300 font-semibold uppercase">
-                          {item.releaseKind === 'live' ? 'Live Mix' : 'Nonstop Mix'}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{item.genre}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono">{item.duration}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono">{item.playsCount} plays</span>
+                        <h3
+                          onClick={() => setSelectedArticle(post)}
+                          className="font-semibold text-lg text-[#10291a] group-hover:text-[#4f8a12] transition-colors leading-snug cursor-pointer tracking-tight"
+                        >
+                          {post.title}
+                        </h3>
+
+                        <p className="text-xs sm:text-sm text-[#2c4434] leading-relaxed line-clamp-3">
+                          {post.content}
+                        </p>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                    <button
-                      onClick={() => {
-                        if (currentTrack?.id === item.id) {
-                          togglePlay();
-                        } else {
-                          playTrack(item, item.releaseKind);
-                        }
-                      }}
-                      className={`cursor-pointer px-4 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition ${
-                        isItemPlaying
-                          ? 'bg-[#ec1d64] text-white'
-                          : 'bg-[#230b47] hover:bg-[#ec1d64] text-white border border-white/15'
-                      }`}
-                    >
-                      {isItemPlaying ? (
-                        <>
-                          <Pause className="w-3.5 h-3.5 fill-white" />
-                          <span>PAUSE</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-3.5 h-3.5 fill-white" />
-                          <span>PLAY</span>
-                        </>
-                      )}
-                    </button>
-
-                    {item.audioUrl && (
-                      <a
-                        href={`/.netlify/functions/download-audio?url=${encodeURIComponent(item.audioUrl)}&title=${encodeURIComponent(item.title)}`}
-                        download={`${item.title.replace(/[^a-zA-Z0-9._-]/g, '_')}.mp3`}
-                        className="px-4 py-2 bg-[#0e041f] hover:bg-[#ec1d64] text-pink-200 hover:text-white text-xs font-bold uppercase tracking-wider border border-[#ec1d64]/45 flex items-center gap-1.5 transition"
+                    <div className="px-5 pb-5 pt-3 border-t border-[rgba(16,41,26,0.1)] flex items-center justify-between gap-2 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedArticle(post)}
+                        className="cursor-pointer inline-flex items-center gap-1.5 font-mono font-medium uppercase tracking-wider text-[#10291a] hover:text-[#4f8a12] transition"
                       >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>DOWNLOAD</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                        <span>READ MORE</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
 
-      {/* Article Fullscreen Read More Modal */}
+                      <div className="flex items-center gap-3 text-[#2c4434]">
+                        <button
+                          type="button"
+                          onClick={() => onLikeNews(post.id)}
+                          className={`cursor-pointer flex items-center gap-1 transition ${
+                            isLiked ? 'text-[#4f8a12] font-semibold' : 'hover:text-[#4f8a12]'
+                          }`}
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#4f8a12]' : ''}`} />
+                          <span className="tabular-nums">{post.likesCount}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onOpenComments?.(post.id, 'news', post.title)}
+                          className="cursor-pointer flex items-center gap-1 hover:text-[#4f8a12] transition"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span className="tabular-nums">{commentCounts[post.id] || 0}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleShareNews(post)}
+                          className="cursor-pointer hover:text-[#4f8a12] transition"
+                        >
+                          {copiedPostId === post.id ? (
+                            <span className="text-[#4f8a12] text-[11px] font-bold">Copied!</span>
+                          ) : (
+                            <Share2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 04 / LIVE MIXES & RECORDED CLUB SESSIONS (#live-mixes)               */}
+      {/* ==================================================================== */}
+      <section
+        id="live-mixes"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
+          <ScrollReveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
+              <div className="space-y-2">
+                <span className="moss-chip">04 · LIVE SESSIONS</span>
+                <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
+                  Live Mixes
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('admin')}
+                    className="cursor-pointer px-4 py-2 studio-btn-ink text-xs"
+                  >
+                    + Upload Mix
+                  </button>
+                )}
+                <span className="font-mono text-xs uppercase tracking-widest text-[#4a5a4f] tabular-nums">
+                  {publishedLive.length} Live Sessions
+                </span>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Filter & Search Bar */}
+          {publishedLive.length > 0 && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                {liveGenres.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setLiveGenre(g)}
+                    className={`cursor-pointer px-4 py-2 rounded-md font-mono text-[11px] font-medium uppercase tracking-wider whitespace-nowrap transition ${
+                      liveGenre === g
+                        ? 'bg-[#10291a] text-[#c6f35c]'
+                        : 'bg-[#ffffff] text-[#10291a] border border-[rgba(16,41,26,0.14)] hover:border-[#4f8a12]'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative sm:w-72">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7a6f]" />
+                <input
+                  type="text"
+                  placeholder="Search live mixes..."
+                  value={liveSearch}
+                  onChange={(e) => setLiveSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12]"
+                />
+              </div>
+            </div>
+          )}
+
+          {isLoadingContent && publishedLive.length === 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[0, 1, 2].map((sk) => (
+                <div
+                  key={sk}
+                  className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : filteredLive.length === 0 ? (
+            <div className="studio-surface p-12 text-center space-y-2">
+              <Radio className="w-10 h-10 text-[#4f8a12] mx-auto" />
+              <h3 className="text-base font-semibold uppercase text-[#10291a]">
+                {publishedLive.length === 0
+                  ? 'No Live Mixes Published Yet'
+                  : 'No Live Mixes Match Filter'}
+              </h3>
+              <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+                Real live club sets by DJ EMMA PRO will appear here immediately after uploading.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredLive.map((mix) => (
+                <MixCardRainflow
+                  key={mix.id}
+                  mix={mix}
+                  trackType="live"
+                  onLike={(id) => onLikeMix(id, 'live')}
+                  onOpenComments={onOpenComments}
+                  commentCount={commentCounts[mix.id] || 0}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 05 / NONSTOP MIXES & LATEST MIXTAPES VAULT (#nonstops)               */}
+      {/* ==================================================================== */}
+      <section
+        id="nonstops"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+          <div className="space-y-8">
+            <ScrollReveal>
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
+                <div className="space-y-2">
+                  <span className="moss-chip">05 · MARATHON SESSIONS</span>
+                  <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
+                    Nonstop Mixes
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#4a5a4f] max-w-xl">
+                    Continuous marathon party sessions with seamless transitions.
+                  </p>
+                </div>
+
+                {publishedNonstops.length > 0 && (
+                  <div className="relative sm:w-72">
+                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7a6f]" />
+                    <input
+                      type="text"
+                      placeholder="Search nonstop mixes..."
+                      value={nonstopSearch}
+                      onChange={(e) => setNonstopSearch(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12]"
+                    />
+                  </div>
+                )}
+              </div>
+            </ScrollReveal>
+
+            {isLoadingContent && publishedNonstops.length === 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[0, 1, 2].map((sk) => (
+                  <div
+                    key={sk}
+                    className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : filteredNonstops.length === 0 ? (
+              <div className="studio-surface p-12 text-center space-y-2">
+                <Music className="w-10 h-10 text-[#4f8a12] mx-auto" />
+                <h3 className="text-base font-semibold uppercase text-[#10291a]">
+                  No Nonstop Mixes Published Yet
+                </h3>
+                <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+                  Continuous marathon party sessions by DJ EMMA PRO will appear here immediately after uploading.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredNonstops.map((nonstop) => (
+                  <MixCardRainflow
+                    key={nonstop.id}
+                    mix={nonstop}
+                    trackType="nonstop"
+                    onLike={(id) => onLikeMix(id, 'nonstop')}
+                    onOpenComments={onOpenComments}
+                    commentCount={commentCounts[nonstop.id] || 0}
+                    showTracklist={true}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Complete Release Index Table */}
+          {latestMixtapes.length > 0 && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[rgba(16,41,26,0.12)] pb-4">
+                <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#10291a]">
+                  Latest Mixtapes Catalog
+                </h3>
+                <span className="font-mono text-xs text-[#4a5a4f] tabular-nums">
+                  {latestMixtapes.length} Published Releases
+                </span>
+              </div>
+
+              <div className="divide-y divide-[rgba(16,41,26,0.1)] rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] overflow-hidden">
+                {latestMixtapes.map((item, idx) => {
+                  const isItemPlaying = currentTrack?.id === item.id && isPlaying;
+                  return (
+                    <div
+                      key={`${item.releaseKind}-${item.id}`}
+                      className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#f6f7f4] transition-colors"
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className="font-mono tabular-nums text-xs text-[#4f8a12] font-semibold w-6 shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+
+                        <div className="w-12 h-12 rounded-lg shrink-0 overflow-hidden bg-[#dfe3e0] border border-[rgba(16,41,26,0.12)]">
+                          {item.coverUrl ? (
+                            <img
+                              src={item.coverUrl}
+                              alt={item.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                              <Disc3 className="w-5 h-5 text-[#4f8a12]" />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <h4 className="font-semibold text-sm sm:text-base text-[#10291a] truncate tracking-tight">
+                            {item.title}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4a5a4f]">
+                            <span className="text-[#4f8a12] font-mono font-semibold uppercase">
+                              {item.releaseKind === 'live' ? 'Live Mix' : 'Nonstop Mix'}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{item.genre}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono tabular-nums">{item.duration}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono tabular-nums">{item.playsCount} plays</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (currentTrack?.id === item.id) {
+                              togglePlay();
+                            } else {
+                              playTrack(item, item.releaseKind);
+                            }
+                          }}
+                          className={`cursor-pointer px-4 py-2 rounded-md font-mono text-xs font-medium uppercase tracking-wider flex items-center gap-1.5 transition ${
+                            isItemPlaying
+                              ? 'bg-[#c6f35c] text-[#10291a]'
+                              : 'bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a]'
+                          }`}
+                        >
+                          {isItemPlaying ? (
+                            <>
+                              <Pause className="w-3.5 h-3.5 fill-current" />
+                              <span>PAUSE</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>PLAY</span>
+                            </>
+                          )}
+                        </button>
+
+                        {item.audioUrl && (
+                          <a
+                            href={`/.netlify/functions/download-audio?url=${encodeURIComponent(item.audioUrl)}&title=${encodeURIComponent(item.title)}`}
+                            download={`${item.title.replace(/[^a-zA-Z0-9._-]/g, '_')}.mp3`}
+                            className="px-4 py-2 studio-btn-outline text-xs flex items-center gap-1.5"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>DOWNLOAD</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Google AdSense Slot (Preserved Official Verification & Auto-Ads Integration) */}
+      <AdSenseBannerSlot slotName="DJ EMMA PRO · Official Network" />
+
+      {/* ==================================================================== */}
+      {/* 06 / OFFICIAL PHOTOGRAPHS, ARTWORK & RELEASE GALLERY (#gallery)      */}
+      {/* ==================================================================== */}
+      <div className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]">
+        <GallerySection
+          liveMixes={liveMixes}
+          nonstops={nonstops}
+          newsPosts={newsPosts}
+        />
+      </div>
+
+      {/* ==================================================================== */}
+      {/* 07 / ARTIST BIOGRAPHY, CREATIVE SERVICES & BOOKINGS (#about-me)      */}
+      {/* ==================================================================== */}
+      <section
+        id="about-me"
+        className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+      >
+        <AboutSection
+          artist={artist}
+          isAdmin={isAdmin}
+          onOpenEditArtist={() => onNavigate('admin')}
+        />
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 08 / DIRECT CONTACT & BOOKING INQUIRY (#contact)                     */}
+      {/* ==================================================================== */}
+      <section
+        id="contact"
+        className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]"
+      >
+        <ContactSection artist={artist} />
+      </section>
+
+      {/* Article Read More Modal */}
       {selectedArticle && (
         <div
           onClick={() => setSelectedArticle(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#10291a]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl bg-[#16072b] border-2 border-[#ec1d64] shadow-2xl overflow-hidden my-8"
+            className="relative w-full max-w-3xl rounded-2xl bg-[#ffffff] text-[#10291a] border border-[rgba(16,41,26,0.2)] shadow-2xl overflow-hidden my-8"
           >
             <button
+              type="button"
               onClick={() => setSelectedArticle(null)}
               aria-label="Close article modal"
-              className="cursor-pointer absolute top-4 right-4 z-20 w-9 h-9 bg-black/80 hover:bg-[#ec1d64] text-white flex items-center justify-center transition"
+              className="cursor-pointer absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a] flex items-center justify-center transition"
             >
               <X className="w-5 h-5" />
             </button>
 
             {selectedArticle.imageUrl && (
-              <div className="w-full max-h-[400px] bg-[#0e041f] overflow-hidden">
+              <div className="w-full max-h-[400px] bg-[#dfe3e0] overflow-hidden">
                 <img
                   src={selectedArticle.imageUrl}
                   alt={selectedArticle.title}
@@ -697,37 +649,39 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
             )}
 
             <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2 text-xs text-pink-300 font-semibold">
-                <Calendar className="w-4 h-4 text-[#ec1d64]" />
+              <div className="flex items-center gap-2 font-mono text-xs text-[#6a7a6f] uppercase tracking-wider">
+                <Calendar className="w-4 h-4 text-[#4f8a12]" />
                 <span>{formatDate(selectedArticle.createdAt)}</span>
                 <span aria-hidden="true">·</span>
                 <span>DJ EMMA PRO · THE WAKANDA BOSS</span>
               </div>
 
-              <h3 className="font-display font-black text-2xl sm:text-3xl text-white">
+              <h3 className="font-semibold text-2xl sm:text-3xl text-[#10291a] tracking-tight">
                 {selectedArticle.title}
               </h3>
 
-              <p className="text-sm sm:text-base text-purple-100/90 leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-[#2c4434] leading-relaxed whitespace-pre-line">
                 {selectedArticle.content}
               </p>
 
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[rgba(16,41,26,0.12)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => onLikeNews(selectedArticle.id)}
-                    className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 bg-[#230b47] hover:bg-[#ec1d64] text-white text-xs font-bold transition"
+                    className="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 studio-btn-ink text-xs"
                   >
                     <Heart className="w-3.5 h-3.5" />
                     <span>Like ({selectedArticle.likesCount})</span>
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       const target = selectedArticle;
                       setSelectedArticle(null);
                       onOpenComments?.(target.id, 'news', target.title);
                     }}
-                    className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 bg-[#230b47] hover:bg-[#ec1d64] text-white text-xs font-bold transition"
+                    className="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 studio-btn-outline text-xs"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Comments ({commentCounts[selectedArticle.id] || 0})</span>
@@ -735,8 +689,9 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setSelectedArticle(null)}
-                  className="cursor-pointer px-4 py-1.5 border border-white/25 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+                  className="cursor-pointer px-4 py-2 studio-btn-outline text-xs"
                 >
                   Close
                 </button>

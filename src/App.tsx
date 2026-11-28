@@ -1,24 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ActiveTab, LiveMix, NonstopMix, NewsPost, ArtistInfo, HomepageConfig } from './types';
 import { AudioProvider } from './context/AudioContext';
-import { StartScreen } from './components/StartScreen';
-import { MainDashboardHeader } from './components/MainDashboardHeader';
-import { TopNavBar } from './components/TopNavBar';
+import { MosslineNav } from './components/MosslineNav';
+import { MosslineHeroStory } from './components/MosslineHeroStory';
 import { HomeSection } from './components/HomeSection';
-import { LiveMixesSection } from './components/LiveMixesSection';
-import { NonstopsSection } from './components/NonstopsSection';
-import { NewsSection } from './components/NewsSection';
-import { AboutSection } from './components/AboutSection';
-import { GallerySection } from './components/GallerySection';
-import { ContactSection } from './components/ContactSection';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { CommentsModal } from './components/CommentsModal';
 import { PrivacyPolicySection } from './components/PrivacyPolicySection';
 import { TermsConditionsSection } from './components/TermsConditionsSection';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
-import { ShieldCheck, FileText, Lock, Cookie, Instagram, Facebook, Youtube } from 'lucide-react';
-import { OFFICIAL_SOCIAL_LINKS, resolveSocialLinks, SnapchatIcon, TelegramIcon } from './components/SocialIcons';
+import { OFFICIAL_SOCIAL_LINKS, resolveSocialLinks } from './components/SocialIcons';
 import { getVisitorId, toggleVisitorLikedId } from './lib/visitor';
 import { supabase } from './lib/supabase';
 
@@ -47,21 +39,24 @@ const getInitialRouteInfo = (): { tab: ActiveTab; hasExplicitRoute: boolean } =>
   return { tab: 'home', hasExplicitRoute: false };
 };
 
+const TAB_TO_SECTION_ID: Partial<Record<ActiveTab, string>> = {
+  home: 'story',
+  'live-mixes': 'live-mixes',
+  nonstops: 'nonstops',
+  news: 'news',
+  'about-me': 'about-me',
+  gallery: 'gallery',
+  contact: 'contact',
+};
+
 export default function App() {
-  const [hasStarted, setHasStarted] = useState<boolean>(true);
-
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
-    return getInitialRouteInfo().tab;
-  });
-
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    return Boolean(sessionStorage.getItem('dj_emma_admin_token'));
-  });
-
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => getInitialRouteInfo().tab);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() =>
+    Boolean(sessionStorage.getItem('dj_emma_admin_token'))
+  );
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCookiePreferencesOpen, setIsCookiePreferencesOpen] = useState(false);
 
-  // Global Comments Modal State
   const [commentsModal, setCommentsModal] = useState<{
     isOpen: boolean;
     targetId: string;
@@ -74,7 +69,11 @@ export default function App() {
     targetTitle: '',
   });
 
-  const handleOpenComments = (targetId: string, targetType: 'news' | 'live' | 'nonstop', targetTitle: string) => {
+  const handleOpenComments = (
+    targetId: string,
+    targetType: 'news' | 'live' | 'nonstop',
+    targetTitle: string
+  ) => {
     setCommentsModal({
       isOpen: true,
       targetId,
@@ -83,7 +82,7 @@ export default function App() {
     });
   };
 
-  // Core Data States
+  // Core Data States (Preserving ALL DJ EMMA PRO real records)
   const [liveMixes, setLiveMixes] = useState<LiveMix[]>([]);
   const [nonstops, setNonstops] = useState<NonstopMix[]>([]);
   const [newsPosts, setNewsPosts] = useState<NewsPost[]>([]);
@@ -96,6 +95,7 @@ export default function App() {
       return {};
     }
   });
+
   const [artist, setArtist] = useState<ArtistInfo>({
     id: 'dj_emma_pro',
     stageName: 'DJ EMMA PRO',
@@ -111,10 +111,26 @@ export default function App() {
     heroPortraitUrl: '/assets/aistudio/file_00000000577482118275a24f7cbcec0a_37ac2a88.png',
     socialLinks: OFFICIAL_SOCIAL_LINKS,
     services: [
-      { id: '1', title: 'Live Club & Concert DJ Mixing', desc: 'Electrifying crowd-pulling sets spanning Afrobeats, Dancehall, Amapiano & Ugandan hits.' },
-      { id: '2', title: 'Custom DJ Drops & Intros', desc: 'Signature studio-grade DJ drops, radio jingles, and promotional voiceovers.' },
-      { id: '3', title: 'Graphic Design & Creative Branding', desc: 'Album artwork, event flyers, social media kits, and 3D metallic logos.' },
-      { id: '4', title: 'Mixtape Production & Audio Mastering', desc: 'Seamlessly blended party tapes and pristine studio audio mastering.' },
+      {
+        id: '1',
+        title: 'Live Club & Concert DJ Mixing',
+        desc: 'Electrifying crowd-pulling sets spanning Afrobeats, Dancehall, Amapiano & Ugandan hits.',
+      },
+      {
+        id: '2',
+        title: 'Custom DJ Drops & Intros',
+        desc: 'Signature studio-grade DJ drops, radio jingles, and promotional voiceovers.',
+      },
+      {
+        id: '3',
+        title: 'Graphic Design & Creative Branding',
+        desc: 'Album artwork, event flyers, social media kits, and 3D metallic logos.',
+      },
+      {
+        id: '4',
+        title: 'Mixtape Production & Audio Mastering',
+        desc: 'Seamlessly blended party tapes and pristine studio audio mastering.',
+      },
     ],
   });
 
@@ -125,10 +141,24 @@ export default function App() {
     featuredMixId: '',
   });
 
-  // Fetch data directly from Supabase Cloud
+  const isSubPage =
+    activeTab === 'admin' ||
+    activeTab === 'privacy-policy' ||
+    activeTab === 'terms-conditions';
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    if (!sectionId || sectionId === 'top' || sectionId === 'story') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // Fetch data directly from Supabase Cloud with Express API fallback
   const refreshAllData = async () => {
     try {
-      // 1. Direct Supabase Cloud queries
       const [mixesRes, nonstopsRes, newsRes, artistRes, homeRes] = await Promise.all([
         supabase.from('live_mixes').select('*').order('created_at', { ascending: false }),
         supabase.from('nonstop_mixes').select('*').order('created_at', { ascending: false }),
@@ -138,58 +168,64 @@ export default function App() {
       ]);
 
       if (!mixesRes.error && Array.isArray(mixesRes.data)) {
-        setLiveMixes(mixesRes.data.map((item: any) => ({
-          id: item.id,
-          title: item.title,
-          description: item.description || '',
-          genre: item.genre || 'Afrobeats / Club Mix',
-          duration: item.duration || '45:00',
-          audioUrl: item.audio_url,
-          coverUrl: item.cover_url,
-          isPublished: item.is_published,
-          playsCount: item.plays_count || 0,
-          likesCount: item.likes_count || 0,
-          createdAt: item.created_at,
-        })));
+        setLiveMixes(
+          mixesRes.data.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            description: item.description || '',
+            genre: item.genre || 'Afrobeats / Club Mix',
+            duration: item.duration || '45:00',
+            audioUrl: item.audio_url,
+            coverUrl: item.cover_url,
+            isPublished: item.is_published,
+            playsCount: item.plays_count || 0,
+            likesCount: item.likes_count || 0,
+            createdAt: item.created_at,
+          }))
+        );
       } else {
-        const fb = await fetch('/api/mixes');
-        if (fb.ok) setLiveMixes(await fb.json());
+        const fb = await fetch('/api/mixes').catch(() => null);
+        if (fb && fb.ok) setLiveMixes(await fb.json());
       }
 
       if (!nonstopsRes.error && Array.isArray(nonstopsRes.data)) {
-        setNonstops(nonstopsRes.data.map((item: any) => ({
-          id: item.id,
-          title: item.title,
-          description: item.description || '',
-          genre: item.genre || 'Ugandan Nonstop / Party Mix',
-          duration: item.duration || '1:15:00',
-          audioUrl: item.audio_url,
-          coverUrl: item.cover_url,
-          tracklist: item.tracklist || [],
-          isPublished: item.is_published,
-          playsCount: item.plays_count || 0,
-          likesCount: item.likes_count || 0,
-          createdAt: item.created_at,
-        })));
+        setNonstops(
+          nonstopsRes.data.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            description: item.description || '',
+            genre: item.genre || 'Ugandan Nonstop / Party Mix',
+            duration: item.duration || '1:15:00',
+            audioUrl: item.audio_url,
+            coverUrl: item.cover_url,
+            tracklist: item.tracklist || [],
+            isPublished: item.is_published,
+            playsCount: item.plays_count || 0,
+            likesCount: item.likes_count || 0,
+            createdAt: item.created_at,
+          }))
+        );
       } else {
-        const fb = await fetch('/api/nonstops');
-        if (fb.ok) setNonstops(await fb.json());
+        const fb = await fetch('/api/nonstops').catch(() => null);
+        if (fb && fb.ok) setNonstops(await fb.json());
       }
 
       if (!newsRes.error && Array.isArray(newsRes.data)) {
-        setNewsPosts(newsRes.data.map((item: any) => ({
-          id: item.id,
-          title: item.title,
-          content: item.content,
-          imageUrl: item.image_url || '',
-          isPublished: item.is_published,
-          likesCount: item.likes_count || 0,
-          createdAt: item.created_at,
-          updatedAt: item.updated_at,
-        })));
+        setNewsPosts(
+          newsRes.data.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            content: item.content,
+            imageUrl: item.image_url || '',
+            isPublished: item.is_published,
+            likesCount: item.likes_count || 0,
+            createdAt: item.created_at,
+            updatedAt: item.updated_at,
+          }))
+        );
       } else {
-        const fb = await fetch('/api/news');
-        if (fb.ok) setNewsPosts(await fb.json());
+        const fb = await fetch('/api/news').catch(() => null);
+        if (fb && fb.ok) setNewsPosts(await fb.json());
       }
 
       if (!artistRes.error && artistRes.data) {
@@ -222,7 +258,6 @@ export default function App() {
         }));
       }
 
-      // 2. Fetch public comment counts from Supabase Cloud
       try {
         const { data: commentsData } = await supabase.from('comments').select('target_id');
         const counts: Record<string, number> = {};
@@ -239,11 +274,8 @@ export default function App() {
           } catch {}
         }
         setCommentCounts(counts);
-      } catch {
-        // Safe fallback to local cache
-      }
+      } catch {}
 
-      // 3. Synchronize this visitor's like status from Supabase Cloud
       try {
         const visitorId = getVisitorId();
         const [postLikesRes, mixLikesRes] = await Promise.all([
@@ -256,14 +288,18 @@ export default function App() {
           localStorage.setItem('dj_emma_liked_news', JSON.stringify(ids));
         }
         if (Array.isArray(mixLikesRes.data)) {
-          const liveIds = mixLikesRes.data.filter((r: any) => r.mix_type === 'live').map((r: any) => r.mix_id);
-          const nonstopIds = mixLikesRes.data.filter((r: any) => r.mix_type === 'nonstop').map((r: any) => r.mix_id);
+          const liveIds = mixLikesRes.data
+            .filter((r: any) => r.mix_type === 'live')
+            .map((r: any) => r.mix_id);
+          const nonstopIds = mixLikesRes.data
+            .filter((r: any) => r.mix_type === 'nonstop')
+            .map((r: any) => r.mix_id);
           if (liveIds.length > 0) localStorage.setItem('dj_emma_liked_live', JSON.stringify(liveIds));
-          if (nonstopIds.length > 0) localStorage.setItem('dj_emma_liked_nonstops', JSON.stringify(nonstopIds));
+          if (nonstopIds.length > 0) {
+            localStorage.setItem('dj_emma_liked_nonstops', JSON.stringify(nonstopIds));
+          }
         }
-      } catch {
-        // Safe fallback
-      }
+      } catch {}
     } catch (err) {
       console.warn('Supabase data loading warning:', err);
     } finally {
@@ -274,20 +310,20 @@ export default function App() {
   useEffect(() => {
     refreshAllData();
 
-    // Check existing Supabase auth session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user?.email === 'supamaya256@gmail.com') {
         setIsAdminAuthenticated(true);
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user?.email === 'supamaya256@gmail.com') {
         setIsAdminAuthenticated(true);
       }
     });
 
-    // Sync genuine play counts immediately when AudioContext records a confirmed play
     const handlePlayRecorded = (event: Event) => {
       const customEvent = event as CustomEvent<{
         id: string;
@@ -309,7 +345,6 @@ export default function App() {
     };
     window.addEventListener('dj-emma-play-recorded', handlePlayRecorded);
 
-    // Subscribe to Supabase Realtime updates so newly published articles/mixes appear automatically
     const realtimeChannel = supabase
       .channel('dj-emma-public-feed')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'news_posts' }, () => {
@@ -338,13 +373,21 @@ export default function App() {
     };
   }, []);
 
-  // Sync URL changes (both history popstate and hash) for back/forward and deep linking
+  // Sync URL popstate/hashchange & deep-link section scroll
   useEffect(() => {
+    const initial = getInitialRouteInfo();
+    if (initial.hasExplicitRoute && TAB_TO_SECTION_ID[initial.tab]) {
+      window.setTimeout(() => {
+        scrollToSection(TAB_TO_SECTION_ID[initial.tab]!);
+      }, 450);
+    }
+
     const handleUrlChange = () => {
       const route = getInitialRouteInfo();
       setActiveTab(route.tab);
-      if (route.hasExplicitRoute) {
-        setHasStarted(true);
+      const secId = TAB_TO_SECTION_ID[route.tab];
+      if (secId) {
+        window.setTimeout(() => scrollToSection(secId), 120);
       }
     };
     window.addEventListener('hashchange', handleUrlChange);
@@ -353,26 +396,24 @@ export default function App() {
       window.removeEventListener('hashchange', handleUrlChange);
       window.removeEventListener('popstate', handleUrlChange);
     };
-  }, []);
+  }, [scrollToSection]);
+
+  // Smooth scroll & section navigation synced in App handles deep links cleanly without Lenis/Novu Web Animations overhead.
 
   const handleTabChange = (tab: ActiveTab) => {
     setActiveTab(tab);
     if (tab === 'home') {
       window.history.pushState(null, '', '/');
+      scrollToSection('top');
     } else {
       window.history.pushState(null, '', `/${tab}`);
+      const secId = TAB_TO_SECTION_ID[tab];
+      if (secId) {
+        window.setTimeout(() => scrollToSection(secId), 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
-  };
-
-  const handleStart = () => {
-    setHasStarted(true);
-    sessionStorage.setItem('dj_emma_has_started', 'true');
-    handleTabChange('home');
-  };
-
-  const handleReturnToStart = () => {
-    setHasStarted(false);
-    sessionStorage.removeItem('dj_emma_has_started');
   };
 
   const handleLoginSuccess = (token: string) => {
@@ -392,8 +433,6 @@ export default function App() {
   const handleLikeMix = async (id: string, type: 'live' | 'nonstop') => {
     try {
       const visitorId = getVisitorId();
-
-      // 1. Direct Supabase Cloud RPC (Atomic, duplicate-preventing, works directly on Netlify)
       const { data, error } = await supabase.rpc('toggle_mix_like', {
         p_mix_id: id,
         p_mix_type: type,
@@ -416,7 +455,6 @@ export default function App() {
         return;
       }
 
-      // 2. Server API fallback if RPC had network issue
       const endpoint = type === 'live' ? `/api/mixes/${id}/like` : `/api/nonstops/${id}/like`;
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -427,7 +465,11 @@ export default function App() {
       if (res && res.ok) {
         const resData = await res.json();
         if (resData.success) {
-          toggleVisitorLikedId(type === 'live' ? 'dj_emma_liked_live' : 'dj_emma_liked_nonstops', id, resData.liked);
+          toggleVisitorLikedId(
+            type === 'live' ? 'dj_emma_liked_live' : 'dj_emma_liked_nonstops',
+            id,
+            resData.liked
+          );
           if (type === 'live') {
             setLiveMixes((prev) =>
               prev.map((m) => (m.id === id ? { ...m, likesCount: resData.likesCount } : m))
@@ -447,8 +489,6 @@ export default function App() {
   const handleLikeNews = async (id: string) => {
     try {
       const visitorId = getVisitorId();
-
-      // 1. Direct Supabase Cloud RPC
       const { data, error } = await supabase.rpc('toggle_post_like', {
         p_post_id: id,
         p_visitor_id: visitorId,
@@ -462,7 +502,6 @@ export default function App() {
         return;
       }
 
-      // 2. Server API fallback if RPC had issue
       const res = await fetch(`/api/news/${id}/like`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -493,233 +532,183 @@ export default function App() {
     });
   };
 
+  const socials = resolveSocialLinks(artist.socialLinks);
+
   return (
     <AudioProvider>
-      <div className="min-h-screen bg-[#0e041f] text-white selection:bg-[#ec1d64] selection:text-white">
-        {!hasStarted ? (
-          <StartScreen onStart={handleStart} />
-        ) : (
-          <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#0e041f] via-[#130528] to-[#0a0217]">
-            {/* Sticky DJ Rainflow-Style Top Navigation Bar */}
-            <TopNavBar
-              activeTab={activeTab}
-              onTabChange={handleTabChange}
-              isAdmin={isAdminAuthenticated}
-              socialLinks={artist.socialLinks}
-              onOpenAdmin={() => {
-                if (isAdminAuthenticated) {
-                  handleTabChange('admin');
-                } else {
-                  setIsLoginModalOpen(true);
-                }
-              }}
-            />
+      <div className="min-h-screen bg-[#e7ebe8] text-[#10291a] selection:bg-[#c6f35c] selection:text-[#10291a]">
+        {/* Fixed Mossline Navigation Header */}
+        <MosslineNav
+          activeTab={activeTab}
+          isAdmin={isAdminAuthenticated}
+          isSubPage={isSubPage}
+          onJumpToSection={scrollToSection}
+          onTabChange={handleTabChange}
+          onOpenAdmin={() => {
+            if (isAdminAuthenticated) {
+              handleTabChange('admin');
+            } else {
+              setIsLoginModalOpen(true);
+            }
+          }}
+        />
 
-            {/* Show DJ Rainflow Hero only on HOME */}
-            {activeTab === 'home' && (
-              <MainDashboardHeader
-                onNavigate={handleTabChange}
-                tagline={homepage.tagline || artist.tagline}
-              />
-            )}
+        {/* Main Content Switch */}
+        {activeTab === 'privacy-policy' && (
+          <main className="w-full min-h-screen bg-[#f6f7f4]">
+            <PrivacyPolicySection onBackToHome={() => handleTabChange('home')} />
+          </main>
+        )}
 
-            {/* Main Content Router */}
-            <main id="dashboard-content-area" className="flex-1 w-full scroll-mt-20">
-              {activeTab === 'home' && (
-                <HomeSection
+        {activeTab === 'terms-conditions' && (
+          <main className="w-full min-h-screen bg-[#f6f7f4]">
+            <TermsConditionsSection onBackToHome={() => handleTabChange('home')} />
+          </main>
+        )}
+
+        {activeTab === 'admin' && (
+          <main className="admin-surface min-h-screen w-full pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto">
+              {isAdminAuthenticated ? (
+                <AdminDashboard
                   liveMixes={liveMixes}
                   nonstops={nonstops}
                   newsPosts={newsPosts}
                   artist={artist}
-                  onNavigate={handleTabChange}
-                  onLikeMix={handleLikeMix}
-                  onLikeNews={handleLikeNews}
-                  onOpenComments={handleOpenComments}
-                  commentCounts={commentCounts}
-                  isLoadingContent={isLoadingContent}
+                  homepage={homepage}
+                  onRefreshData={refreshAllData}
+                  onNavigateHome={() => handleTabChange('home')}
+                  onLogout={handleLogout}
                 />
-              )}
-
-              {activeTab === 'live-mixes' && (
-                <LiveMixesSection
-                  mixes={liveMixes}
-                  isAdmin={isAdminAuthenticated}
-                  onOpenUpload={() => handleTabChange('admin')}
-                  onLikeMix={(id) => handleLikeMix(id, 'live')}
-                  onOpenComments={handleOpenComments}
-                  commentCounts={commentCounts}
-                />
-              )}
-
-              {activeTab === 'nonstops' && (
-                <NonstopsSection
-                  nonstops={nonstops}
-                  isAdmin={isAdminAuthenticated}
-                  onOpenUpload={() => handleTabChange('admin')}
-                  onLikeNonstop={(id) => handleLikeMix(id, 'nonstop')}
-                  onOpenComments={handleOpenComments}
-                  commentCounts={commentCounts}
-                />
-              )}
-
-              {activeTab === 'news' && (
-                <NewsSection
-                  newsPosts={newsPosts}
-                  onLikeNews={handleLikeNews}
-                  onOpenComments={handleOpenComments}
-                  commentCounts={commentCounts}
-                  isLoadingContent={isLoadingContent}
-                />
-              )}
-
-              {activeTab === 'about-me' && (
-                <AboutSection
-                  artist={artist}
-                  isAdmin={isAdminAuthenticated}
-                  onOpenEditArtist={() => handleTabChange('admin')}
-                />
-              )}
-
-              {activeTab === 'gallery' && (
-                <GallerySection
-                  liveMixes={liveMixes}
-                  nonstops={nonstops}
-                  newsPosts={newsPosts}
-                />
-              )}
-
-              {activeTab === 'contact' && (
-                <ContactSection artist={artist} />
-              )}
-
-              {activeTab === 'privacy-policy' && (
-                <PrivacyPolicySection
-                  onBackToHome={() => handleTabChange('home')}
-                />
-              )}
-
-              {activeTab === 'terms-conditions' && (
-                <TermsConditionsSection
-                  onBackToHome={() => handleTabChange('home')}
-                />
-              )}
-
-              {activeTab === 'admin' && (
-                isAdminAuthenticated ? (
-                  <AdminDashboard
-                    liveMixes={liveMixes}
-                    nonstops={nonstops}
-                    newsPosts={newsPosts}
-                    artist={artist}
-                    homepage={homepage}
-                    onRefreshData={refreshAllData}
-                    onNavigateHome={() => handleTabChange('home')}
-                    onLogout={handleLogout}
-                  />
-                ) : (
-                  <div className="max-w-md mx-auto my-16 p-8 bg-[#16072b] border border-[#ec1d64]/45 text-center space-y-4">
-                    <h3 className="text-xl font-bold text-white font-display uppercase">
-                      Admin Access Required
-                    </h3>
-                    <p className="text-xs text-purple-200/80">
-                      Please unlock the admin dashboard with your private DJ PIN.
-                    </p>
+              ) : (
+                <div className="max-w-md mx-auto my-20 p-8 royal-glass-card rounded-2xl text-center space-y-4">
+                  <h2 className="text-xl font-semibold text-white uppercase">
+                    Admin Access Required
+                  </h2>
+                  <p className="text-xs text-slate-300">
+                    Please unlock the admin dashboard with your private DJ PIN or Supabase
+                    administrator account.
+                  </p>
+                  <div className="flex items-center justify-center gap-3">
                     <button
+                      type="button"
                       onClick={() => setIsLoginModalOpen(true)}
-                      className="px-6 py-3 gold-btn text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+                      className="cursor-pointer px-6 py-3 gold-btn rounded-md text-xs uppercase tracking-wider"
                     >
                       ENTER ADMIN PIN
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('home')}
+                      className="cursor-pointer px-5 py-3 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-wider font-semibold"
+                    >
+                      BACK TO SITE
+                    </button>
                   </div>
-                )
-              )}
-            </main>
-
-            {/* Admin Login Modal */}
-            <AdminLoginModal
-              isOpen={isLoginModalOpen}
-              onClose={() => setIsLoginModalOpen(false)}
-              onLoginSuccess={handleLoginSuccess}
-            />
-
-            {/* Public Visitor Comments Modal */}
-            <CommentsModal
-              isOpen={commentsModal.isOpen}
-              onClose={() => setCommentsModal((prev) => ({ ...prev, isOpen: false }))}
-              targetId={commentsModal.targetId}
-              targetType={commentsModal.targetType}
-              targetTitle={commentsModal.targetTitle}
-              onCommentAdded={handleCommentAdded}
-            />
-
-            {/* Cookie Consent Management Banner */}
-            <CookieConsentBanner
-              onNavigateToPrivacy={() => handleTabChange('privacy-policy')}
-              isOpenPreferences={isCookiePreferencesOpen}
-              onClosePreferences={() => setIsCookiePreferencesOpen(false)}
-            />
-
-            {/* DJ Rainflow Cosmic Footer */}
-            <footer className="w-full border-t border-[#ec1d64]/35 py-10 px-4 sm:px-6 lg:px-10 text-xs text-purple-200/75 bg-[#090214]">
-              <div className="max-w-7xl mx-auto space-y-6">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/10 pb-6">
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <span className="font-display font-black rainflow-logo-gradient text-lg">
-                      DJ EMMA PRO
-                    </span>
-                    <span className="text-[#ec1d64]">·</span>
-                    <span className="text-white font-bold uppercase tracking-wider text-[11px]">
-                      THE WAKANDA BOSS
-                    </span>
-                    <span className="text-[#ec1d64]">·</span>
-                    <span className="text-purple-200/70 text-[11px]">
-                      Serere ➔ Kampala, Uganda
-                    </span>
-                  </div>
-
-                  {/* All 7 Navigation Routes in Footer */}
-                  <div className="flex flex-wrap items-center justify-center gap-4 text-[12px] font-rainflow-condensed font-semibold uppercase tracking-wider text-purple-100">
-                    <button onClick={() => handleTabChange('home')} className="hover:text-[#ec1d64] transition cursor-pointer">Home</button>
-                    <button onClick={() => handleTabChange('live-mixes')} className="hover:text-[#ec1d64] transition cursor-pointer">Live Mixes</button>
-                    <button onClick={() => handleTabChange('nonstops')} className="hover:text-[#ec1d64] transition cursor-pointer">Nonstop Mixes</button>
-                    <button onClick={() => handleTabChange('news')} className="hover:text-[#ec1d64] transition cursor-pointer">News</button>
-                    <button onClick={() => handleTabChange('about-me')} className="hover:text-[#ec1d64] transition cursor-pointer">About Me</button>
-                    <button onClick={() => handleTabChange('gallery')} className="hover:text-[#ec1d64] transition cursor-pointer">Gallery</button>
-                    <button onClick={() => handleTabChange('contact')} className="hover:text-[#ec1d64] transition cursor-pointer">Contact</button>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      if (isAdminAuthenticated) {
-                        handleTabChange('admin');
-                      } else {
-                        setIsLoginModalOpen(true);
-                      }
-                    }}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-pink-200 hover:text-white border border-[#ec1d64]/45 transition text-[11px] font-bold uppercase tracking-wider cursor-pointer"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>{isAdminAuthenticated ? 'Admin Panel' : 'DJ Login'}</span>
-                  </button>
                 </div>
+              )}
+            </div>
+          </main>
+        )}
 
-                {/* Official Social Media Bar in Footer */}
-                {(() => {
-                  const socials = resolveSocialLinks(artist.socialLinks);
-                  return (
-                    <div className="flex flex-wrap items-center justify-center gap-2.5 border-b border-white/10 pb-5">
-                      <span className="text-[10px] font-rainflow-condensed font-bold uppercase tracking-[0.22em] text-purple-200/70 mr-1">
-                        FOLLOW DJ EMMA PRO:
-                      </span>
+        {!isSubPage && (
+          <main className="w-full">
+            {/* Pinned 640vh Floating Moss Island Fly-In + White Rounded #sol Panel */}
+            <MosslineHeroStory
+              artist={artist}
+              homepage={homepage}
+              liveMixes={liveMixes}
+              nonstops={nonstops}
+              newsPosts={newsPosts}
+              onJumpToSection={scrollToSection}
+            />
+
+            {/* Full DJ EMMA PRO Feed: News, Live Mixes, Nonstops, Catalog, AdSense, Gallery, About & Services, Contact */}
+            <HomeSection
+              liveMixes={liveMixes}
+              nonstops={nonstops}
+              newsPosts={newsPosts}
+              artist={artist}
+              isAdmin={isAdminAuthenticated}
+              onNavigate={handleTabChange}
+              onLikeMix={handleLikeMix}
+              onLikeNews={handleLikeNews}
+              onOpenComments={handleOpenComments}
+              commentCounts={commentCounts}
+              isLoadingContent={isLoadingContent}
+            />
+
+            {/* ==================================================================== */}
+            {/* MOSSLINE DEEP FOREST INK EDITORIAL FOOTER (#site-footer)             */}
+            {/* ==================================================================== */}
+            <footer
+              id="site-footer"
+              className="w-full bg-[#10291a] text-[#e7ebe8] border-t border-[rgba(198,243,92,0.18)]"
+            >
+              <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-10 space-y-12">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+                  {/* Brand Manifest */}
+                  <div className="md:col-span-5 space-y-4">
+                    <div className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-white">
+                      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+                        <path fill="#c6f35c" d="M16 2l12 7v14l-12 7-12-7V9z" />
+                        <path
+                          fill="#10291a"
+                          d="M16 8c-4 4-5 9-1 16 1-5 4-9 8-11-3 0-5 1-7 3 0-3 0-5 0-8z"
+                        />
+                      </svg>
+                      <span>{artist.stageName}</span>
+                    </div>
+                    <p className="text-sm text-[#e7ebe8]/80 leading-relaxed max-w-md">
+                      {artist.alias} — {artist.tagline}. Proudly rooted in {artist.origin}, based in{' '}
+                      {artist.baseLocation}.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="moss-chip">DJ MIXING</span>
+                      <span className="moss-chip">CUSTOM DROPS</span>
+                      <span className="moss-chip">GRAPHIC DESIGN</span>
+                    </div>
+                  </div>
+
+                  {/* Navigation Links */}
+                  <div className="md:col-span-3 space-y-3">
+                    <div className="moss-mono text-[#c6f35c]">Navigate</div>
+                    <ul className="space-y-2 text-sm text-[#e7ebe8]/85">
+                      {[
+                        { label: 'Home', id: 'story' },
+                        { label: 'Solutions', id: 'sol' },
+                        { label: 'Live Mixes', id: 'live-mixes' },
+                        { label: 'Nonstop Mixes', id: 'nonstops' },
+                        { label: 'News & Updates', id: 'news' },
+                        { label: 'Official Gallery', id: 'gallery' },
+                        { label: 'About & Services', id: 'about-me' },
+                        { label: 'Contact & Bookings', id: 'contact' },
+                      ].map((nav) => (
+                        <li key={nav.id}>
+                          <button
+                            type="button"
+                            onClick={() => scrollToSection(nav.id)}
+                            className="cursor-pointer hover:text-[#c6f35c] transition-colors text-left"
+                          >
+                            {nav.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Socials & Admin Access */}
+                  <div className="md:col-span-4 space-y-3">
+                    <div className="moss-mono text-[#c6f35c]">Connect &amp; Portal</div>
+                    <div className="grid grid-cols-2 gap-2.5 text-sm text-[#e7ebe8]/85">
                       {socials.facebook && (
                         <a
                           href={socials.facebook}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-white/90 hover:text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition"
+                          className="hover:text-[#c6f35c] transition-colors"
                         >
-                          <Facebook className="w-3.5 h-3.5" />
-                          <span>Facebook</span>
+                          Facebook ↗
                         </a>
                       )}
                       {socials.instagram && (
@@ -727,10 +716,9 @@ export default function App() {
                           href={socials.instagram}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-white/90 hover:text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition"
+                          className="hover:text-[#c6f35c] transition-colors"
                         >
-                          <Instagram className="w-3.5 h-3.5" />
-                          <span>Instagram</span>
+                          Instagram ↗
                         </a>
                       )}
                       {socials.youtube && (
@@ -738,10 +726,9 @@ export default function App() {
                           href={socials.youtube}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-white/90 hover:text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition"
+                          className="hover:text-[#c6f35c] transition-colors"
                         >
-                          <Youtube className="w-3.5 h-3.5" />
-                          <span>YouTube</span>
+                          YouTube ↗
                         </a>
                       )}
                       {socials.snapchat && (
@@ -749,10 +736,9 @@ export default function App() {
                           href={socials.snapchat}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-white/90 hover:text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition"
+                          className="hover:text-[#c6f35c] transition-colors"
                         >
-                          <SnapchatIcon className="w-3.5 h-3.5" />
-                          <span>Snapchat</span>
+                          Snapchat ↗
                         </a>
                       )}
                       {socials.telegram && (
@@ -760,63 +746,91 @@ export default function App() {
                           href={socials.telegram}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-1.5 bg-[#1b0833] hover:bg-[#ec1d64] text-white/90 hover:text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition"
+                          className="hover:text-[#c6f35c] transition-colors col-span-2"
                         >
-                          <TelegramIcon className="w-3.5 h-3.5" />
-                          <span>Telegram</span>
+                          Wakanda Deejays Telegram ↗
                         </a>
                       )}
                     </div>
-                  );
-                })()}
 
-                {/* Mandatory Legal & Privacy Disclosures */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-purple-200/70">
-                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
-                    <button
-                      onClick={() => handleTabChange('privacy-policy')}
-                      className="flex items-center gap-1.5 hover:text-[#ec1d64] transition underline underline-offset-4 cursor-pointer"
-                    >
-                      <Lock className="w-3 h-3 text-[#ec1d64]" />
-                      <span>Privacy Policy</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleTabChange('terms-conditions')}
-                      className="flex items-center gap-1.5 hover:text-[#ec1d64] transition underline underline-offset-4 cursor-pointer"
-                    >
-                      <FileText className="w-3 h-3 text-[#ec1d64]" />
-                      <span>Terms & Conditions</span>
-                    </button>
-
-                    <button
-                      onClick={() => setIsCookiePreferencesOpen(true)}
-                      className="flex items-center gap-1.5 hover:text-[#ec1d64] transition underline underline-offset-4 cursor-pointer text-pink-300 font-medium"
-                    >
-                      <Cookie className="w-3 h-3 text-[#ec1d64]" />
-                      <span>Cookie Preferences</span>
-                    </button>
-
-                    <button
-                      onClick={handleReturnToStart}
-                      className="hover:text-[#ec1d64] transition underline underline-offset-4 cursor-pointer"
-                    >
-                      Intro Screen
-                    </button>
-                  </div>
-
-                  <div className="text-center sm:text-right text-[10px] text-purple-200/60">
-                    Google AdSense Partner Compliant · All Featured Artists Retain 100% IP Rights
+                    <div className="pt-3 border-t border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isAdminAuthenticated) {
+                            handleTabChange('admin');
+                          } else {
+                            setIsLoginModalOpen(true);
+                          }
+                        }}
+                        className="cursor-pointer px-4 py-2 rounded-md bg-[#c6f35c] hover:bg-[#a9dd3a] text-[#10291a] font-mono text-xs font-medium uppercase tracking-wider transition"
+                      >
+                        {isAdminAuthenticated ? 'Open Admin Dashboard →' : 'DJ Admin Login →'}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="text-center pt-2 text-[10px] text-purple-200/55">
-                  &copy; {new Date().getFullYear()} DJ EMMA PRO (THE WAKANDA BOSS). Official Music & Entertainment Platform.
+                {/* Bottom Legal & Preferences Bar */}
+                <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#e7ebe8]/65">
+                  <span>
+                    &copy; {new Date().getFullYear()} DJ EMMA PRO · ALL RIGHTS RESERVED
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-5">
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('terms-conditions')}
+                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
+                    >
+                      Terms &amp; Conditions
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('privacy-policy')}
+                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
+                    >
+                      Privacy Policy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsCookiePreferencesOpen(true)}
+                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
+                    >
+                      Cookie Preferences
+                    </button>
+                  </div>
                 </div>
               </div>
             </footer>
-          </div>
+          </main>
         )}
+
+        {/* Admin Login Modal (Preserved Dark Theme via .admin-surface) */}
+        <div className="admin-surface">
+          <AdminLoginModal
+            isOpen={isLoginModalOpen}
+            onClose={() => setIsLoginModalOpen(false)}
+            onLoginSuccess={handleLoginSuccess}
+          />
+        </div>
+
+        {/* Public Visitor Comments Modal */}
+        <CommentsModal
+          isOpen={commentsModal.isOpen}
+          onClose={() => setCommentsModal((prev) => ({ ...prev, isOpen: false }))}
+          targetId={commentsModal.targetId}
+          targetType={commentsModal.targetType}
+          targetTitle={commentsModal.targetTitle}
+          onCommentAdded={handleCommentAdded}
+        />
+
+        {/* Cookie Consent Banner */}
+        <CookieConsentBanner
+          onNavigateToPrivacy={() => handleTabChange('privacy-policy')}
+          isOpenPreferences={isCookiePreferencesOpen}
+          onClosePreferences={() => setIsCookiePreferencesOpen(false)}
+        />
       </div>
     </AudioProvider>
   );

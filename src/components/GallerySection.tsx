@@ -105,17 +105,18 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
     filter === 'all' ? allItems : allItems.filter((item) => item.category === filter);
 
   return (
-    <div className="w-full text-white pb-24 pt-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
+    <section
+      id="gallery"
+      className="w-full text-[#10291a] py-16 sm:py-20 px-5 sm:px-8 lg:px-12 max-w-7xl mx-auto space-y-10"
+    >
       <ScrollReveal>
-        <div className="bg-[#16072b] border-l-4 border-[#ec1d64] border-y border-r border-white/10 p-6 sm:p-10 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <span className="text-xs font-rainflow-condensed font-bold uppercase tracking-[0.22em] text-[#ec1d64]">
-              PHOTOGRAPHS & CREATIVE ARTWORK
-            </span>
-            <h1 className="font-display font-black text-3xl sm:text-5xl text-white uppercase tracking-tight">
-              OFFICIAL GALLERY
-            </h1>
-            <p className="text-sm text-purple-100/80 max-w-2xl">
+        <div className="bg-[#ffffff] border border-[rgba(16,41,26,0.12)] rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-3">
+            <span className="moss-chip">06 · PHOTOGRAPHS &amp; CREATIVE ARTWORK</span>
+            <h2 className="font-medium text-3xl sm:text-5xl text-[#10291a] tracking-[-0.04em] leading-none">
+              Official Gallery
+            </h2>
+            <p className="text-sm text-[#4a5a4f] max-w-2xl leading-relaxed">
               Authentic studio photography, official DJ EMMA PRO branding, and published cover artwork.
             </p>
           </div>
@@ -129,11 +130,12 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setFilter(tab.id as typeof filter)}
-                className={`cursor-pointer px-4 py-2 font-rainflow-condensed text-xs font-bold uppercase tracking-[0.14em] transition ${
+                className={`cursor-pointer px-4 py-2 rounded-md font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition ${
                   filter === tab.id
-                    ? 'bg-[#ec1d64] text-white'
-                    : 'bg-[#0e041f] text-purple-200 border border-white/15 hover:border-[#ec1d64]'
+                    ? 'bg-[#10291a] text-[#c6f35c]'
+                    : 'bg-[#f6f7f4] text-[#10291a] border border-[rgba(16,41,26,0.16)] hover:border-[#10291a]'
                 }`}
               >
                 {tab.label}
@@ -144,35 +146,36 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       </ScrollReveal>
 
       {visibleItems.length === 0 ? (
-        <div className="bg-[#16072b] border border-white/10 p-12 text-center space-y-2">
-          <Camera className="w-10 h-10 text-[#ec1d64]/60 mx-auto" />
-          <p className="text-sm text-purple-200/75">No visuals in this category yet.</p>
+        <div className="studio-surface p-12 text-center space-y-2">
+          <Camera className="w-10 h-10 text-[#4f8a12] mx-auto" />
+          <p className="text-sm text-[#4a5a4f]">No visuals in this category yet.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visibleItems.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => setLightboxItem(item)}
-              className="group cursor-pointer text-left bg-[#16072b] border border-[#ec1d64]/25 hover:border-[#ec1d64] overflow-hidden shadow-xl transition"
+              className="group cursor-pointer text-left bg-[#ffffff] border border-[rgba(16,41,26,0.12)] hover:border-[#10291a] rounded-xl overflow-hidden transition"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e041f]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#dfe3e0]">
                 <img
                   src={item.src}
                   alt={item.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain sm:object-cover object-top img-smooth-zoom"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#120426] via-transparent to-transparent opacity-75 pointer-events-none" />
-                <span className="absolute top-3 right-3 w-8 h-8 bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                  <ZoomIn className="w-4 h-4 text-[#ec1d64]" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#10291a]/65 via-transparent to-transparent opacity-60 pointer-events-none" />
+                <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#10291a] text-[#c6f35c] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                  <ZoomIn className="w-4 h-4" />
                 </span>
               </div>
               <div className="p-4 space-y-1">
-                <h3 className="font-bold text-sm text-white group-hover:text-pink-300 transition truncate">
+                <h3 className="font-semibold text-sm text-[#10291a] group-hover:text-[#4f8a12] transition truncate">
                   {item.title}
                 </h3>
-                <p className="text-xs text-purple-200/70 line-clamp-1">{item.caption}</p>
+                <p className="text-xs text-[#4a5a4f] line-clamp-1">{item.caption}</p>
               </div>
             </button>
           ))}
@@ -183,26 +186,27 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#10291a]/92 backdrop-blur-md flex flex-col items-center justify-center p-4"
         >
           <button
+            type="button"
             onClick={() => setLightboxItem(null)}
             aria-label="Close lightbox"
-            className="cursor-pointer absolute top-4 right-4 w-10 h-10 bg-white/15 hover:bg-[#ec1d64] text-white flex items-center justify-center transition"
+            className="cursor-pointer absolute top-4 right-4 w-10 h-10 rounded-full bg-white text-[#10291a] hover:bg-[#c6f35c] flex items-center justify-center transition"
           >
             <X className="w-6 h-6" />
           </button>
           <img
             src={lightboxItem.src}
             alt={lightboxItem.title}
-            className="max-w-full max-h-[80vh] object-contain border-2 border-[#ec1d64]/60 shadow-2xl"
+            className="max-w-full max-h-[80vh] object-contain rounded-lg border-2 border-[#c6f35c]/70 shadow-2xl"
           />
           <div className="mt-4 text-center max-w-xl">
-            <h4 className="font-bold text-base text-white">{lightboxItem.title}</h4>
-            <p className="text-xs text-purple-200/80 mt-1">{lightboxItem.caption}</p>
+            <h4 className="font-semibold text-base text-white">{lightboxItem.title}</h4>
+            <p className="text-xs text-[#e7ebe8]/85 mt-1">{lightboxItem.caption}</p>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };
