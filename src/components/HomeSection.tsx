@@ -118,25 +118,25 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#e7ebe8] text-[#10291a]">
+    <div className="w-full bg-[#f6f0e7] text-[#2a1a12]">
       {/* ==================================================================== */}
-      {/* 03 / OFFICIAL LATEST NEWS & UPDATES (#news)                          */}
+      {/* 01 / OFFICIAL LATEST NEWS & UPDATES (#news)                          */}
       {/* ==================================================================== */}
       <section
         id="news"
-        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(42,26,18,0.08)] bg-[#f6f0e7]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
           <ScrollReveal>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
-              <div className="space-y-2">
-                <span className="moss-chip">03 · DISPATCHES</span>
-                <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
-                  Latest News &amp; Updates
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[rgba(42,26,18,0.1)] pb-5">
+              <div className="space-y-1.5">
+                <span className="velia-chip">Latest dispatches · DJ EMMA PRO</span>
+                <h2 className="text-3xl sm:text-5xl font-normal leading-[1.02] tracking-[-0.035em] text-[#2a1a12]">
+                  Official News &amp; Updates
                 </h2>
               </div>
 
-              <span className="font-mono text-xs uppercase tracking-widest text-[#4a5a4f] tabular-nums">
+              <span className="text-xs font-medium text-[#5b4a3f] tabular-nums">
                 {publishedNews.length} Published Dispatches
               </span>
             </div>
@@ -145,12 +145,12 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
           {/* Breaking News Marquee Ticker */}
           {publishedNews.length > 0 && (
             <div
-              className="news-ticker-wrapper relative rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] overflow-hidden flex items-center"
+              className="news-ticker-wrapper relative rounded-full bg-[#faf5ee] border border-[rgba(42,26,18,0.12)] overflow-hidden flex items-center"
               aria-label="Latest news ticker"
             >
-              <div className="relative z-10 px-4 py-2.5 bg-[#10291a] text-[#c6f35c] font-mono font-medium text-xs uppercase tracking-[0.14em] flex items-center gap-1.5 shrink-0">
+              <div className="relative z-10 px-4 py-2.5 bg-[#3b2116] text-[#f2c94c] font-medium text-xs flex items-center gap-1.5 shrink-0">
                 <Zap className="w-3.5 h-3.5" />
-                <span>LATEST NEWS</span>
+                <span>Latest News</span>
               </div>
 
               <div className="flex-1 overflow-hidden py-2">
@@ -160,16 +160,16 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                       key={`${item.id}-${idx}`}
                       type="button"
                       onClick={() => setSelectedArticle(item)}
-                      className="cursor-pointer inline-flex items-center gap-2.5 px-5 text-xs sm:text-sm text-[#10291a] hover:text-[#4f8a12] transition whitespace-nowrap"
+                      className="cursor-pointer inline-flex items-center gap-2.5 px-5 text-xs sm:text-sm text-[#2a1a12] hover:text-[#d4612f] transition whitespace-nowrap"
                     >
-                      <span className="text-[11px] font-mono text-[#4f8a12] font-semibold">
+                      <span className="text-[11px] font-medium text-[#d4612f]">
                         {formatDate(item.createdAt)}
                       </span>
-                      <span className="font-semibold uppercase">{item.title}</span>
-                      <span className="text-[#4a5a4f] max-w-xs truncate hidden sm:inline">
+                      <span className="font-medium">{item.title}</span>
+                      <span className="text-[#5b4a3f] max-w-xs truncate hidden sm:inline">
                         — {item.content}
                       </span>
-                      <span className="text-[#10291a] pl-2" aria-hidden="true">·</span>
+                      <span className="text-[#2a1a12]/30 pl-2" aria-hidden="true">·</span>
                     </button>
                   ))}
                 </div>
@@ -182,17 +182,17 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
               {[0, 1, 2].map((sk) => (
                 <div
                   key={sk}
-                  className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                  className="h-80 rounded-[24px] bg-[#faf5ee] border border-[rgba(42,26,18,0.1)] animate-pulse"
                 />
               ))}
             </div>
           ) : publishedNews.length === 0 ? (
             <div className="studio-surface p-12 text-center space-y-2">
-              <Newspaper className="w-10 h-10 text-[#4f8a12] mx-auto" />
-              <h3 className="text-base font-semibold uppercase text-[#10291a]">
+              <Newspaper className="w-10 h-10 text-[#d4612f] mx-auto" />
+              <h3 className="text-base font-medium text-[#2a1a12]">
                 No News Updates Published Yet
               </h3>
-              <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+              <p className="text-xs text-[#5b4a3f] max-w-md mx-auto">
                 New announcements from DJ EMMA PRO will appear here automatically once published.
               </p>
             </div>
@@ -203,12 +203,12 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                 return (
                   <article
                     key={post.id}
-                    className="group studio-surface hover:border-[#10291a] transition-colors flex flex-col justify-between overflow-hidden"
+                    className="group studio-surface hover:border-[#3b2116] transition-all hover:-translate-y-1 flex flex-col justify-between overflow-hidden"
                   >
                     <div>
                       <div
                         onClick={() => setSelectedArticle(post)}
-                        className="relative aspect-[16/10] w-full overflow-hidden bg-[#dfe3e0] cursor-pointer"
+                        className="relative aspect-[16/10] w-full overflow-hidden bg-[#ece3d7] cursor-pointer"
                       >
                         {post.imageUrl ? (
                           <img
@@ -218,15 +218,15 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                             className="w-full h-full object-cover img-smooth-zoom"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#e7ebe8] flex items-center justify-center">
-                            <ImageIcon className="w-10 h-10 text-[#4a5a4f]" />
+                          <div className="w-full h-full bg-[#ece3d7] flex items-center justify-center">
+                            <ImageIcon className="w-10 h-10 text-[#5b4a3f]" />
                           </div>
                         )}
                       </div>
 
                       <div className="p-5 space-y-2.5">
-                        <div className="flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-wider text-[#6a7a6f]">
-                          <Calendar className="w-3.5 h-3.5 text-[#4f8a12]" />
+                        <div className="flex items-center gap-2 text-xs text-[#5b4a3f]">
+                          <Calendar className="w-3.5 h-3.5 text-[#d4612f]" />
                           <span>{formatDate(post.createdAt)}</span>
                           <span aria-hidden="true">·</span>
                           <span>THE WAKANDA BOSS</span>
@@ -234,43 +234,43 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
 
                         <h3
                           onClick={() => setSelectedArticle(post)}
-                          className="font-semibold text-lg text-[#10291a] group-hover:text-[#4f8a12] transition-colors leading-snug cursor-pointer tracking-tight"
+                          className="font-medium text-lg text-[#2a1a12] group-hover:text-[#d4612f] transition-colors leading-snug cursor-pointer tracking-tight"
                         >
                           {post.title}
                         </h3>
 
-                        <p className="text-xs sm:text-sm text-[#2c4434] leading-relaxed line-clamp-3">
+                        <p className="text-xs sm:text-sm text-[#5b4a3f] leading-relaxed line-clamp-3">
                           {post.content}
                         </p>
                       </div>
                     </div>
 
-                    <div className="px-5 pb-5 pt-3 border-t border-[rgba(16,41,26,0.1)] flex items-center justify-between gap-2 text-xs">
+                    <div className="px-5 pb-5 pt-3 border-t border-[rgba(42,26,18,0.08)] flex items-center justify-between gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setSelectedArticle(post)}
-                        className="cursor-pointer inline-flex items-center gap-1.5 font-mono font-medium uppercase tracking-wider text-[#10291a] hover:text-[#4f8a12] transition"
+                        className="cursor-pointer inline-flex items-center gap-1.5 font-medium text-[#2a1a12] hover:text-[#d4612f] transition"
                       >
-                        <span>READ MORE</span>
+                        <span>Read more</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
 
-                      <div className="flex items-center gap-3 text-[#2c4434]">
+                      <div className="flex items-center gap-3 text-[#5b4a3f]">
                         <button
                           type="button"
                           onClick={() => onLikeNews(post.id)}
                           className={`cursor-pointer flex items-center gap-1 transition ${
-                            isLiked ? 'text-[#4f8a12] font-semibold' : 'hover:text-[#4f8a12]'
+                            isLiked ? 'text-[#d4612f] font-semibold' : 'hover:text-[#d4612f]'
                           }`}
                         >
-                          <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#4f8a12]' : ''}`} />
+                          <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-[#d4612f]' : ''}`} />
                           <span className="tabular-nums">{post.likesCount}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => onOpenComments?.(post.id, 'news', post.title)}
-                          className="cursor-pointer flex items-center gap-1 hover:text-[#4f8a12] transition"
+                          className="cursor-pointer flex items-center gap-1 hover:text-[#d4612f] transition"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span className="tabular-nums">{commentCounts[post.id] || 0}</span>
@@ -279,10 +279,10 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => handleShareNews(post)}
-                          className="cursor-pointer hover:text-[#4f8a12] transition"
+                          className="cursor-pointer hover:text-[#d4612f] transition"
                         >
                           {copiedPostId === post.id ? (
-                            <span className="text-[#4f8a12] text-[11px] font-bold">Copied!</span>
+                            <span className="text-[#d4612f] text-[11px] font-semibold">Copied</span>
                           ) : (
                             <Share2 className="w-3.5 h-3.5" />
                           )}
@@ -298,18 +298,18 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       </section>
 
       {/* ==================================================================== */}
-      {/* 04 / LIVE MIXES & RECORDED CLUB SESSIONS (#live-mixes)               */}
+      {/* 02 / LIVE MIXES & RECORDED CLUB SESSIONS (#live-mixes)               */}
       {/* ==================================================================== */}
       <section
         id="live-mixes"
-        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(42,26,18,0.08)] bg-[#ece3d7]/45"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
           <ScrollReveal>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
-              <div className="space-y-2">
-                <span className="moss-chip">04 · LIVE SESSIONS</span>
-                <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(42,26,18,0.1)] pb-5">
+              <div className="space-y-1.5">
+                <span className="velia-chip">Recorded club &amp; concert sets</span>
+                <h2 className="text-3xl sm:text-5xl font-normal leading-[1.02] tracking-[-0.035em] text-[#2a1a12]">
                   Live Mixes
                 </h2>
               </div>
@@ -324,7 +324,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                     + Upload Mix
                   </button>
                 )}
-                <span className="font-mono text-xs uppercase tracking-widest text-[#4a5a4f] tabular-nums">
+                <span className="text-xs font-medium text-[#5b4a3f] tabular-nums">
                   {publishedLive.length} Live Sessions
                 </span>
               </div>
@@ -340,10 +340,10 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                     key={g}
                     type="button"
                     onClick={() => setLiveGenre(g)}
-                    className={`cursor-pointer px-4 py-2 rounded-md font-mono text-[11px] font-medium uppercase tracking-wider whitespace-nowrap transition ${
+                    className={`cursor-pointer px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ${
                       liveGenre === g
-                        ? 'bg-[#10291a] text-[#c6f35c]'
-                        : 'bg-[#ffffff] text-[#10291a] border border-[rgba(16,41,26,0.14)] hover:border-[#4f8a12]'
+                        ? 'bg-[#3b2116] text-[#f6ede2]'
+                        : 'bg-[#faf5ee] text-[#2a1a12] border border-[rgba(42,26,18,0.12)] hover:border-[#d4612f]'
                     }`}
                   >
                     {g}
@@ -352,13 +352,13 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
               </div>
 
               <div className="relative sm:w-72">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7a6f]" />
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b4a3f]" />
                 <input
                   type="text"
                   placeholder="Search live mixes..."
                   value={liveSearch}
                   onChange={(e) => setLiveSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#faf5ee] border border-[rgba(42,26,18,0.14)] text-xs text-[#2a1a12] placeholder-[#8a7a6e] focus:outline-none focus:border-[#d4612f]"
                 />
               </div>
             </div>
@@ -369,19 +369,19 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
               {[0, 1, 2].map((sk) => (
                 <div
                   key={sk}
-                  className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                  className="h-80 rounded-[24px] bg-[#faf5ee] border border-[rgba(42,26,18,0.1)] animate-pulse"
                 />
               ))}
             </div>
           ) : filteredLive.length === 0 ? (
             <div className="studio-surface p-12 text-center space-y-2">
-              <Radio className="w-10 h-10 text-[#4f8a12] mx-auto" />
-              <h3 className="text-base font-semibold uppercase text-[#10291a]">
+              <Radio className="w-10 h-10 text-[#d4612f] mx-auto" />
+              <h3 className="text-base font-medium text-[#2a1a12]">
                 {publishedLive.length === 0
                   ? 'No Live Mixes Published Yet'
                   : 'No Live Mixes Match Filter'}
               </h3>
-              <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+              <p className="text-xs text-[#5b4a3f] max-w-md mx-auto">
                 Real live club sets by DJ EMMA PRO will appear here immediately after uploading.
               </p>
             </div>
@@ -403,35 +403,35 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       </section>
 
       {/* ==================================================================== */}
-      {/* 05 / NONSTOP MIXES & LATEST MIXTAPES VAULT (#nonstops)               */}
+      {/* 03 / NONSTOP MIXES & LATEST MIXTAPES VAULT (#nonstops)               */}
       {/* ==================================================================== */}
       <section
         id="nonstops"
-        className="w-full py-16 sm:py-20 border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+        className="w-full py-16 sm:py-20 border-t border-[rgba(42,26,18,0.08)] bg-[#f6f0e7]"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
           <div className="space-y-8">
             <ScrollReveal>
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(16,41,26,0.12)] pb-5">
-                <div className="space-y-2">
-                  <span className="moss-chip">05 · MARATHON SESSIONS</span>
-                  <h2 className="text-3xl sm:text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-[#10291a]">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[rgba(42,26,18,0.1)] pb-5">
+                <div className="space-y-1.5">
+                  <span className="velia-chip">Marathon party tapes</span>
+                  <h2 className="text-3xl sm:text-5xl font-normal leading-[1.02] tracking-[-0.035em] text-[#2a1a12]">
                     Nonstop Mixes
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#4a5a4f] max-w-xl">
+                  <p className="text-xs sm:text-sm text-[#5b4a3f] max-w-xl">
                     Continuous marathon party sessions with seamless transitions.
                   </p>
                 </div>
 
                 {publishedNonstops.length > 0 && (
                   <div className="relative sm:w-72">
-                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6a7a6f]" />
+                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b4a3f]" />
                     <input
                       type="text"
                       placeholder="Search nonstop mixes..."
                       value={nonstopSearch}
                       onChange={(e) => setNonstopSearch(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12]"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#faf5ee] border border-[rgba(42,26,18,0.14)] text-xs text-[#2a1a12] placeholder-[#8a7a6e] focus:outline-none focus:border-[#d4612f]"
                     />
                   </div>
                 )}
@@ -443,17 +443,17 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                 {[0, 1, 2].map((sk) => (
                   <div
                     key={sk}
-                    className="h-80 rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] animate-pulse"
+                    className="h-80 rounded-[24px] bg-[#faf5ee] border border-[rgba(42,26,18,0.1)] animate-pulse"
                   />
                 ))}
               </div>
             ) : filteredNonstops.length === 0 ? (
               <div className="studio-surface p-12 text-center space-y-2">
-                <Music className="w-10 h-10 text-[#4f8a12] mx-auto" />
-                <h3 className="text-base font-semibold uppercase text-[#10291a]">
+                <Music className="w-10 h-10 text-[#d4612f] mx-auto" />
+                <h3 className="text-base font-medium text-[#2a1a12]">
                   No Nonstop Mixes Published Yet
                 </h3>
-                <p className="text-xs text-[#4a5a4f] max-w-md mx-auto">
+                <p className="text-xs text-[#5b4a3f] max-w-md mx-auto">
                   Continuous marathon party sessions by DJ EMMA PRO will appear here immediately after uploading.
                 </p>
               </div>
@@ -477,29 +477,29 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
           {/* Complete Release Index Table */}
           {latestMixtapes.length > 0 && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[rgba(16,41,26,0.12)] pb-4">
-                <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#10291a]">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[rgba(42,26,18,0.1)] pb-4">
+                <h3 className="text-2xl sm:text-3xl font-normal tracking-[-0.03em] text-[#2a1a12]">
                   Latest Mixtapes Catalog
                 </h3>
-                <span className="font-mono text-xs text-[#4a5a4f] tabular-nums">
+                <span className="text-xs font-medium text-[#5b4a3f] tabular-nums">
                   {latestMixtapes.length} Published Releases
                 </span>
               </div>
 
-              <div className="divide-y divide-[rgba(16,41,26,0.1)] rounded-xl bg-[#ffffff] border border-[rgba(16,41,26,0.12)] overflow-hidden">
+              <div className="divide-y divide-[rgba(42,26,18,0.08)] rounded-[24px] bg-[#faf5ee] border border-[rgba(42,26,18,0.1)] overflow-hidden">
                 {latestMixtapes.map((item, idx) => {
                   const isItemPlaying = currentTrack?.id === item.id && isPlaying;
                   return (
                     <div
                       key={`${item.releaseKind}-${item.id}`}
-                      className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#f6f7f4] transition-colors"
+                      className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#ece3d7]/50 transition-colors"
                     >
                       <div className="flex items-center gap-4 min-w-0">
-                        <span className="font-mono tabular-nums text-xs text-[#4f8a12] font-semibold w-6 shrink-0">
+                        <span className="tabular-nums text-xs text-[#d4612f] font-semibold w-6 shrink-0">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
 
-                        <div className="w-12 h-12 rounded-lg shrink-0 overflow-hidden bg-[#dfe3e0] border border-[rgba(16,41,26,0.12)]">
+                        <div className="w-12 h-12 rounded-xl shrink-0 overflow-hidden bg-[#ece3d7] border border-[rgba(42,26,18,0.1)]">
                           {item.coverUrl ? (
                             <img
                               src={item.coverUrl}
@@ -509,25 +509,25 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Disc3 className="w-5 h-5 text-[#4f8a12]" />
+                              <Disc3 className="w-5 h-5 text-[#d4612f]" />
                             </div>
                           )}
                         </div>
 
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-sm sm:text-base text-[#10291a] truncate tracking-tight">
+                          <h4 className="font-medium text-sm sm:text-base text-[#2a1a12] truncate tracking-tight">
                             {item.title}
                           </h4>
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4a5a4f]">
-                            <span className="text-[#4f8a12] font-mono font-semibold uppercase">
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5b4a3f]">
+                            <span className="text-[#d4612f] font-medium">
                               {item.releaseKind === 'live' ? 'Live Mix' : 'Nonstop Mix'}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>{item.genre}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">{item.duration}</span>
+                            <span className="tabular-nums">{item.duration}</span>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">{item.playsCount} plays</span>
+                            <span className="tabular-nums">{item.playsCount} plays</span>
                           </div>
                         </div>
                       </div>
@@ -542,21 +542,21 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                               playTrack(item, item.releaseKind);
                             }
                           }}
-                          className={`cursor-pointer px-4 py-2 rounded-md font-mono text-xs font-medium uppercase tracking-wider flex items-center gap-1.5 transition ${
+                          className={`cursor-pointer px-4 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition ${
                             isItemPlaying
-                              ? 'bg-[#c6f35c] text-[#10291a]'
-                              : 'bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a]'
+                              ? 'bg-[#f2c94c] text-[#2a1a12]'
+                              : 'bg-[#3b2116] hover:bg-[#d4612f] text-[#f6ede2]'
                           }`}
                         >
                           {isItemPlaying ? (
                             <>
                               <Pause className="w-3.5 h-3.5 fill-current" />
-                              <span>PAUSE</span>
+                              <span>Pause</span>
                             </>
                           ) : (
                             <>
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>PLAY</span>
+                              <Play className="w-3.5 h-3.5 fill-current text-[#f2c94c]" />
+                              <span>Play</span>
                             </>
                           )}
                         </button>
@@ -568,7 +568,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                             className="px-4 py-2 studio-btn-outline text-xs flex items-center gap-1.5"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            <span>DOWNLOAD</span>
+                            <span>Download</span>
                           </a>
                         )}
                       </div>
@@ -581,13 +581,13 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
         </div>
       </section>
 
-      {/* Google AdSense Slot (Preserved Official Verification & Auto-Ads Integration) */}
+      {/* Google AdSense Slot */}
       <AdSenseBannerSlot slotName="DJ EMMA PRO · Official Network" />
 
       {/* ==================================================================== */}
-      {/* 06 / OFFICIAL PHOTOGRAPHS, ARTWORK & RELEASE GALLERY (#gallery)      */}
+      {/* 04 / OFFICIAL PHOTOGRAPHS, ARTWORK & RELEASE GALLERY (#gallery)      */}
       {/* ==================================================================== */}
-      <div className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]">
+      <div className="w-full border-t border-[rgba(42,26,18,0.08)] bg-[#f6f0e7]">
         <GallerySection
           liveMixes={liveMixes}
           nonstops={nonstops}
@@ -596,11 +596,11 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       </div>
 
       {/* ==================================================================== */}
-      {/* 07 / ARTIST BIOGRAPHY, CREATIVE SERVICES & BOOKINGS (#about-me)      */}
+      {/* 05 / ARTIST BIOGRAPHY, CREATIVE SERVICES & BOOKINGS (#about-me)      */}
       {/* ==================================================================== */}
       <section
         id="about-me"
-        className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4]"
+        className="w-full border-t border-[rgba(42,26,18,0.08)] bg-[#ece3d7]/45"
       >
         <AboutSection
           artist={artist}
@@ -610,11 +610,11 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       </section>
 
       {/* ==================================================================== */}
-      {/* 08 / DIRECT CONTACT & BOOKING INQUIRY (#contact)                     */}
+      {/* 06 / DIRECT CONTACT & BOOKING INQUIRY (#contact)                     */}
       {/* ==================================================================== */}
       <section
         id="contact"
-        className="w-full border-t border-[rgba(16,41,26,0.12)] bg-[#e7ebe8]"
+        className="w-full border-t border-[rgba(42,26,18,0.08)] bg-[#f6f0e7]"
       >
         <ContactSection artist={artist} />
       </section>
@@ -623,23 +623,23 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
       {selectedArticle && (
         <div
           onClick={() => setSelectedArticle(null)}
-          className="fixed inset-0 z-50 bg-[#10291a]/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#2a1a12]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl rounded-2xl bg-[#ffffff] text-[#10291a] border border-[rgba(16,41,26,0.2)] shadow-2xl overflow-hidden my-8"
+            className="relative w-full max-w-3xl rounded-[28px] bg-[#faf5ee] text-[#2a1a12] border border-[rgba(42,26,18,0.16)] shadow-2xl overflow-hidden my-8"
           >
             <button
               type="button"
               onClick={() => setSelectedArticle(null)}
               aria-label="Close article modal"
-              className="cursor-pointer absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a] flex items-center justify-center transition"
+              className="cursor-pointer absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#3b2116] hover:bg-[#d4612f] text-white flex items-center justify-center transition"
             >
               <X className="w-5 h-5" />
             </button>
 
             {selectedArticle.imageUrl && (
-              <div className="w-full max-h-[400px] bg-[#dfe3e0] overflow-hidden">
+              <div className="w-full max-h-[400px] bg-[#ece3d7] overflow-hidden">
                 <img
                   src={selectedArticle.imageUrl}
                   alt={selectedArticle.title}
@@ -649,27 +649,27 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
             )}
 
             <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2 font-mono text-xs text-[#6a7a6f] uppercase tracking-wider">
-                <Calendar className="w-4 h-4 text-[#4f8a12]" />
+              <div className="flex items-center gap-2 text-xs text-[#5b4a3f]">
+                <Calendar className="w-4 h-4 text-[#d4612f]" />
                 <span>{formatDate(selectedArticle.createdAt)}</span>
                 <span aria-hidden="true">·</span>
                 <span>DJ EMMA PRO · THE WAKANDA BOSS</span>
               </div>
 
-              <h3 className="font-semibold text-2xl sm:text-3xl text-[#10291a] tracking-tight">
+              <h3 className="font-medium text-2xl sm:text-3xl text-[#2a1a12] tracking-tight">
                 {selectedArticle.title}
               </h3>
 
-              <p className="text-sm sm:text-base text-[#2c4434] leading-relaxed whitespace-pre-line">
+              <p className="text-sm sm:text-base text-[#5b4a3f] leading-relaxed whitespace-pre-line">
                 {selectedArticle.content}
               </p>
 
-              <div className="pt-4 border-t border-[rgba(16,41,26,0.12)] flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[rgba(42,26,18,0.1)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => onLikeNews(selectedArticle.id)}
-                    className="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 studio-btn-ink text-xs"
+                    className="cursor-pointer flex items-center gap-1.5 px-4 py-2 studio-btn-ink text-xs"
                   >
                     <Heart className="w-3.5 h-3.5" />
                     <span>Like ({selectedArticle.likesCount})</span>
@@ -681,7 +681,7 @@ export const HomeSection: React.FC<HomeSectionProps> = ({
                       setSelectedArticle(null);
                       onOpenComments?.(target.id, 'news', target.title);
                     }}
-                    className="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 studio-btn-outline text-xs"
+                    className="cursor-pointer flex items-center gap-1.5 px-4 py-2 studio-btn-outline text-xs"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Comments ({commentCounts[selectedArticle.id] || 0})</span>

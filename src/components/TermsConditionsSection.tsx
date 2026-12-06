@@ -17,42 +17,42 @@ interface TermsConditionsSectionProps {
 
 export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ onBackToHome }) => {
   return (
-    <div className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-24 sm:py-28 space-y-8 text-[#10291a]">
+    <div className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-28 space-y-8 text-[#2a1a12]">
       {/* Top Header & Navigation */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[rgba(16,41,26,0.14)]">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[rgba(42,26,18,0.12)]">
         <button
           type="button"
           onClick={onBackToHome}
           className="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 studio-btn-ink text-xs"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>RETURN TO HOME</span>
+          <ArrowLeft className="w-4 h-4 text-[#f2c94c]" />
+          <span>Return to Home</span>
         </button>
 
         <div className="sm:text-right">
-          <span className="moss-chip">TERMS OF SERVICE · ARTIST PROTECTION AGREEMENT</span>
-          <p className="text-xs text-[#6a7a6f] font-mono mt-1.5">Effective Date: November 12, 2026</p>
+          <span className="velia-chip">Terms of service · Artist protection agreement</span>
+          <p className="text-xs text-[#5b4a3f] mt-1">Effective Date: November 12, 2026</p>
         </div>
       </div>
 
       {/* Hero Title Card */}
       <div className="studio-surface p-6 sm:p-10 space-y-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#10291a] text-[#c6f35c] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[#3b2116] text-[#f2c94c] flex items-center justify-center shrink-0">
             <Scale className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-[11px] font-mono font-medium tracking-[0.2em] text-[#6a7a6f] uppercase">
+            <span className="text-xs font-medium text-[#d4612f]">
               DJ EMMA PRO — THE WAKANDA BOSS
             </span>
-            <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.04em] text-[#10291a] leading-none mt-1">
+            <h1 className="text-3xl sm:text-5xl font-normal tracking-[-0.03em] text-[#2a1a12] leading-none mt-1">
               Terms &amp; Conditions
             </h1>
           </div>
         </div>
-        <p className="text-sm text-[#2c4434] leading-relaxed max-w-3xl">
+        <p className="text-sm text-[#5b4a3f] leading-relaxed max-w-3xl">
           These Terms and Conditions constitute a legally binding agreement between you and{' '}
-          <strong className="text-[#10291a]">DJ EMMA PRO</strong> governing your access to and use
+          <strong className="text-[#2a1a12]">DJ EMMA PRO</strong> governing your access to and use
           of our music streaming platform, news portal, live mixes, and creative audio services. By
           visiting or streaming music from this website, you confirm your unconditional acceptance of
           these terms.
@@ -60,10 +60,10 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
       </div>
 
       {/* Terms Body */}
-      <div className="space-y-6 text-sm text-[#2c4434] leading-relaxed">
+      <div className="space-y-6 text-sm text-[#5b4a3f] leading-relaxed">
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <CheckCircle2 className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <CheckCircle2 className="w-5 h-5 text-[#d4612f]" />
             <h2>1. Acceptable Website Usage</h2>
           </div>
           <p>
@@ -75,12 +75,12 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <Music className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <Music className="w-5 h-5 text-[#d4612f]" />
             <h2>2. Music Uploads &amp; Artist Ownership Rights (Core Principle)</h2>
           </div>
-          <div className="p-4 rounded-xl bg-[#f6f7f4] border-l-4 border-[#4f8a12] text-[#10291a] text-xs font-semibold">
-            STRICT ARTIST PROTECTION: Artists, producers, and rights holders retain 100% full legal
+          <div className="p-4 rounded-xl bg-[#ece3d7] border border-[rgba(212,97,47,0.3)] text-[#2a1a12] text-xs font-medium">
+            Strict Artist Protection: Artists, producers, and rights holders retain 100% full legal
             ownership, copyright, and publishing rights to their original musical compositions,
             master sound recordings, DJ mixes, and cover artwork.
           </div>
@@ -100,8 +100,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <Copyright className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <Copyright className="w-5 h-5 text-[#d4612f]" />
             <h2>3. Copyright Protection &amp; DMCA Takedown Procedure</h2>
           </div>
           <p>
@@ -123,7 +123,7 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
             Send all infringement notices directly to our designated copyright agent at{' '}
             <a
               href="mailto:supamaya256@gmail.com"
-              className="text-[#10291a] underline font-bold hover:text-[#4f8a12]"
+              className="text-[#2a1a12] underline font-semibold hover:text-[#d4612f]"
             >
               supamaya256@gmail.com
             </a>
@@ -132,8 +132,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <ShieldCheck className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <ShieldCheck className="w-5 h-5 text-[#d4612f]" />
             <h2>4. Streaming &amp; Music Downloads</h2>
           </div>
           <p>
@@ -146,8 +146,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <FileText className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <FileText className="w-5 h-5 text-[#d4612f]" />
             <h2>5. Visitor Comments &amp; Community Standards</h2>
           </div>
           <p>
@@ -166,8 +166,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <AlertTriangle className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <AlertTriangle className="w-5 h-5 text-[#d4612f]" />
             <h2>6. Strictly Prohibited Activities</h2>
           </div>
           <p>Users are explicitly prohibited from engaging in:</p>
@@ -189,8 +189,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <Scale className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <Scale className="w-5 h-5 text-[#d4612f]" />
             <h2>7. Third-Party Services &amp; Google AdSense</h2>
           </div>
           <p>
@@ -202,24 +202,24 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
         </section>
 
         <section className="studio-surface p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2.5 text-base sm:text-lg font-semibold text-[#10291a] uppercase">
-            <Mail className="w-5 h-5 text-[#4f8a12]" />
+          <div className="flex items-center gap-2.5 text-base sm:text-lg font-medium text-[#2a1a12]">
+            <Mail className="w-5 h-5 text-[#d4612f]" />
             <h2>8. Legal Notices &amp; Contact</h2>
           </div>
           <p>For legal inquiries, copyright claims, or licensing permissions, reach out directly:</p>
-          <div className="p-4 rounded-xl bg-[#f6f7f4] border border-[rgba(16,41,26,0.12)] space-y-1 font-mono text-xs text-[#10291a]">
+          <div className="p-4 rounded-xl bg-[#ece3d7]/75 border border-[rgba(42,26,18,0.1)] space-y-1 text-xs text-[#2a1a12]">
             <p>
-              <span className="text-[#4f8a12] font-bold">Platform:</span> DJ EMMA PRO — THE WAKANDA
+              <span className="text-[#d4612f] font-semibold">Platform:</span> DJ EMMA PRO — THE WAKANDA
               BOSS
             </p>
             <p>
-              <span className="text-[#4f8a12] font-bold">Email:</span>{' '}
-              <a href="mailto:supamaya256@gmail.com" className="underline font-bold">
+              <span className="text-[#d4612f] font-semibold">Email:</span>{' '}
+              <a href="mailto:supamaya256@gmail.com" className="underline font-semibold">
                 supamaya256@gmail.com
               </a>
             </p>
             <p>
-              <span className="text-[#4f8a12] font-bold">Jurisdiction:</span> Kampala / Serere
+              <span className="text-[#d4612f] font-semibold">Jurisdiction:</span> Kampala / Serere
               District, Republic of Uganda
             </p>
           </div>
@@ -233,8 +233,8 @@ export const TermsConditionsSection: React.FC<TermsConditionsSectionProps> = ({ 
           onClick={onBackToHome}
           className="cursor-pointer px-8 py-3.5 studio-btn-ink text-xs inline-flex items-center gap-2"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>RETURN TO HOME PAGE</span>
+          <ArrowLeft className="w-4 h-4 text-[#f2c94c]" />
+          <span>Return to Home Page</span>
         </button>
       </div>
     </div>

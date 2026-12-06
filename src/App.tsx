@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ActiveTab, LiveMix, NonstopMix, NewsPost, ArtistInfo, HomepageConfig } from './types';
 import { AudioProvider } from './context/AudioContext';
-import { MosslineNav } from './components/MosslineNav';
-import { MosslineHeroStory } from './components/MosslineHeroStory';
+import { VeliaNav } from './components/VeliaNav';
+import { VeliaShowcase } from './components/VeliaShowcase';
+import { VeliaCtaFooter } from './components/VeliaCtaFooter';
 import { HomeSection } from './components/HomeSection';
+import { GlobalAudioPlayer } from './components/GlobalAudioPlayer';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { CommentsModal } from './components/CommentsModal';
@@ -13,6 +15,22 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { OFFICIAL_SOCIAL_LINKS, resolveSocialLinks } from './components/SocialIcons';
 import { getVisitorId, toggleVisitorLikedId } from './lib/visitor';
 import { supabase } from './lib/supabase';
+
+interface LenisInstance {
+  scrollTo: (target: number | HTMLElement | string, options?: { offset?: number }) => void;
+  raf: (time: number) => void;
+  destroy: () => void;
+}
+
+declare global {
+  interface Window {
+    Lenis?: new (options?: {
+      duration?: number;
+      easing?: (t: number) => number;
+      smoothWheel?: boolean;
+    }) => LenisInstance;
+  }
+}
 
 const getInitialRouteInfo = (): { tab: ActiveTab; hasExplicitRoute: boolean } => {
   const path = window.location.pathname.replace(/^\/+|\/+$/g, '') as ActiveTab;
@@ -40,7 +58,7 @@ const getInitialRouteInfo = (): { tab: ActiveTab; hasExplicitRoute: boolean } =>
 };
 
 const TAB_TO_SECTION_ID: Partial<Record<ActiveTab, string>> = {
-  home: 'story',
+  home: 'hero',
   'live-mixes': 'live-mixes',
   nonstops: 'nonstops',
   news: 'news',
@@ -56,6 +74,7 @@ export default function App() {
   );
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isCookiePreferencesOpen, setIsCookiePreferencesOpen] = useState(false);
+  const lenisRef = useRef<LenisInstance | null>(null);
 
   const [commentsModal, setCommentsModal] = useState<{
     isOpen: boolean;
@@ -107,8 +126,8 @@ export default function App() {
     phone: '+256 788 123 456',
     email: 'supamaya256@gmail.com',
     bookingWhatsapp: '+256788123456',
-    avatarUrl: '/assets/aistudio/file_000000004a80821193402a6d1202b9b2_20123475.png',
-    heroPortraitUrl: '/assets/aistudio/file_00000000577482118275a24f7cbcec0a_37ac2a88.png',
+    avatarUrl: '/assets/aistudio/1000355629_1467eab5.png',
+    heroPortraitUrl: '/assets/aistudio/Serious_Young_Man_in_Thrasher_Shirt_717e5736.png',
     socialLinks: OFFICIAL_SOCIAL_LINKS,
     services: [
       {
@@ -136,7 +155,7 @@ export default function App() {
 
   const [homepage, setHomepage] = useState<HomepageConfig>({
     heroTitle: 'DJ EMMA PRO',
-    heroSubtitle: 'THE WAKANDA BOSS',
+    heroSubtitle: 'Wakanda Boss',
     tagline: 'UGANDAN DJ & CREATIVE PROFESSIONAL',
     featuredMixId: '',
   });
@@ -147,13 +166,48 @@ export default function App() {
     activeTab === 'terms-conditions';
 
   const scrollToSection = useCallback((sectionId: string) => {
-    if (!sectionId || sectionId === 'top' || sectionId === 'story') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const lenis = lenisRef.current;
+    if (!sectionId || sectionId === 'top' || sectionId === 'hero') {
+      if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       return;
     }
     const el = document.getElementById(sectionId);
     if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -70 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  // Initialize Lenis Smooth Scrolling
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !window.Lenis) return;
+
+    const lenis = new window.Lenis({
+      duration: 1.25,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (t: number) => {
+      lenis.raf(t);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
   }, []);
 
   // Fetch data directly from Supabase Cloud with Express API fallback
@@ -398,8 +452,6 @@ export default function App() {
     };
   }, [scrollToSection]);
 
-  // Smooth scroll & section navigation synced in App handles deep links cleanly without Lenis/Novu Web Animations overhead.
-
   const handleTabChange = (tab: ActiveTab) => {
     setActiveTab(tab);
     if (tab === 'home') {
@@ -532,42 +584,41 @@ export default function App() {
     });
   };
 
-  const socials = resolveSocialLinks(artist.socialLinks);
+  const openAdminAction = () => {
+    if (isAdminAuthenticated) {
+      handleTabChange('admin');
+    } else {
+      setIsLoginModalOpen(true);
+    }
+  };
 
   return (
     <AudioProvider>
-      <div className="min-h-screen bg-[#e7ebe8] text-[#10291a] selection:bg-[#c6f35c] selection:text-[#10291a]">
-        {/* Fixed Mossline Navigation Header */}
-        <MosslineNav
-          activeTab={activeTab}
+      <div className="min-h-screen bg-[#f6f0e7] text-[#2a1a12] selection:bg-[#f2c94c]/40 selection:text-[#2a1a12]">
+        {/* Fixed Velia Frosted Pill & Emblem Navigation */}
+        <VeliaNav
           isAdmin={isAdminAuthenticated}
           isSubPage={isSubPage}
           onJumpToSection={scrollToSection}
           onTabChange={handleTabChange}
-          onOpenAdmin={() => {
-            if (isAdminAuthenticated) {
-              handleTabChange('admin');
-            } else {
-              setIsLoginModalOpen(true);
-            }
-          }}
+          onOpenAdmin={openAdminAction}
         />
 
-        {/* Main Content Switch */}
+        {/* Sub-page Switch */}
         {activeTab === 'privacy-policy' && (
-          <main className="w-full min-h-screen bg-[#f6f7f4]">
+          <main className="w-full min-h-screen bg-[#f6f0e7]">
             <PrivacyPolicySection onBackToHome={() => handleTabChange('home')} />
           </main>
         )}
 
         {activeTab === 'terms-conditions' && (
-          <main className="w-full min-h-screen bg-[#f6f7f4]">
+          <main className="w-full min-h-screen bg-[#f6f0e7]">
             <TermsConditionsSection onBackToHome={() => handleTabChange('home')} />
           </main>
         )}
 
         {activeTab === 'admin' && (
-          <main className="admin-surface min-h-screen w-full pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+          <main className="admin-surface min-h-screen w-full pt-28 pb-16 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
               {isAdminAuthenticated ? (
                 <AdminDashboard
@@ -582,10 +633,8 @@ export default function App() {
                 />
               ) : (
                 <div className="max-w-md mx-auto my-20 p-8 royal-glass-card rounded-2xl text-center space-y-4">
-                  <h2 className="text-xl font-semibold text-white uppercase">
-                    Admin Access Required
-                  </h2>
-                  <p className="text-xs text-slate-300">
+                  <h2 className="text-xl font-medium text-white">Admin Access Required</h2>
+                  <p className="text-xs text-[#ece3d7]/80">
                     Please unlock the admin dashboard with your private DJ PIN or Supabase
                     administrator account.
                   </p>
@@ -593,16 +642,16 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsLoginModalOpen(true)}
-                      className="cursor-pointer px-6 py-3 gold-btn rounded-md text-xs uppercase tracking-wider"
+                      className="cursor-pointer px-6 py-3 gold-btn rounded-full text-xs"
                     >
-                      ENTER ADMIN PIN
+                      Enter Admin PIN
                     </button>
                     <button
                       type="button"
                       onClick={() => handleTabChange('home')}
-                      className="cursor-pointer px-5 py-3 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs uppercase tracking-wider font-semibold"
+                      className="cursor-pointer px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium"
                     >
-                      BACK TO SITE
+                      Back to site
                     </button>
                   </div>
                 </div>
@@ -613,8 +662,8 @@ export default function App() {
 
         {!isSubPage && (
           <main className="w-full">
-            {/* Pinned 640vh Floating Moss Island Fly-In + White Rounded #sol Panel */}
-            <MosslineHeroStory
+            {/* Velia Sections 1–3: Hero, Bento Showcase & Massive Portrait Production Stage */}
+            <VeliaShowcase
               artist={artist}
               homepage={homepage}
               liveMixes={liveMixes}
@@ -623,7 +672,7 @@ export default function App() {
               onJumpToSection={scrollToSection}
             />
 
-            {/* Full DJ EMMA PRO Feed: News, Live Mixes, Nonstops, Catalog, AdSense, Gallery, About & Services, Contact */}
+            {/* Full DJ EMMA PRO Platform Feed: News, Live Mixes, Nonstops, Catalog, AdSense, Gallery, About & Services, Contact */}
             <HomeSection
               liveMixes={liveMixes}
               nonstops={nonstops}
@@ -638,175 +687,22 @@ export default function App() {
               isLoadingContent={isLoadingContent}
             />
 
-            {/* ==================================================================== */}
-            {/* MOSSLINE DEEP FOREST INK EDITORIAL FOOTER (#site-footer)             */}
-            {/* ==================================================================== */}
-            <footer
-              id="site-footer"
-              className="w-full bg-[#10291a] text-[#e7ebe8] border-t border-[rgba(198,243,92,0.18)]"
-            >
-              <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-10 space-y-12">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-                  {/* Brand Manifest */}
-                  <div className="md:col-span-5 space-y-4">
-                    <div className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight text-white">
-                      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-                        <path fill="#c6f35c" d="M16 2l12 7v14l-12 7-12-7V9z" />
-                        <path
-                          fill="#10291a"
-                          d="M16 8c-4 4-5 9-1 16 1-5 4-9 8-11-3 0-5 1-7 3 0-3 0-5 0-8z"
-                        />
-                      </svg>
-                      <span>{artist.stageName}</span>
-                    </div>
-                    <p className="text-sm text-[#e7ebe8]/80 leading-relaxed max-w-md">
-                      {artist.alias} — {artist.tagline}. Proudly rooted in {artist.origin}, based in{' '}
-                      {artist.baseLocation}.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="moss-chip">DJ MIXING</span>
-                      <span className="moss-chip">CUSTOM DROPS</span>
-                      <span className="moss-chip">GRAPHIC DESIGN</span>
-                    </div>
-                  </div>
-
-                  {/* Navigation Links */}
-                  <div className="md:col-span-3 space-y-3">
-                    <div className="moss-mono text-[#c6f35c]">Navigate</div>
-                    <ul className="space-y-2 text-sm text-[#e7ebe8]/85">
-                      {[
-                        { label: 'Home', id: 'story' },
-                        { label: 'Solutions', id: 'sol' },
-                        { label: 'Live Mixes', id: 'live-mixes' },
-                        { label: 'Nonstop Mixes', id: 'nonstops' },
-                        { label: 'News & Updates', id: 'news' },
-                        { label: 'Official Gallery', id: 'gallery' },
-                        { label: 'About & Services', id: 'about-me' },
-                        { label: 'Contact & Bookings', id: 'contact' },
-                      ].map((nav) => (
-                        <li key={nav.id}>
-                          <button
-                            type="button"
-                            onClick={() => scrollToSection(nav.id)}
-                            className="cursor-pointer hover:text-[#c6f35c] transition-colors text-left"
-                          >
-                            {nav.label}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Socials & Admin Access */}
-                  <div className="md:col-span-4 space-y-3">
-                    <div className="moss-mono text-[#c6f35c]">Connect &amp; Portal</div>
-                    <div className="grid grid-cols-2 gap-2.5 text-sm text-[#e7ebe8]/85">
-                      {socials.facebook && (
-                        <a
-                          href={socials.facebook}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-[#c6f35c] transition-colors"
-                        >
-                          Facebook ↗
-                        </a>
-                      )}
-                      {socials.instagram && (
-                        <a
-                          href={socials.instagram}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-[#c6f35c] transition-colors"
-                        >
-                          Instagram ↗
-                        </a>
-                      )}
-                      {socials.youtube && (
-                        <a
-                          href={socials.youtube}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-[#c6f35c] transition-colors"
-                        >
-                          YouTube ↗
-                        </a>
-                      )}
-                      {socials.snapchat && (
-                        <a
-                          href={socials.snapchat}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-[#c6f35c] transition-colors"
-                        >
-                          Snapchat ↗
-                        </a>
-                      )}
-                      {socials.telegram && (
-                        <a
-                          href={socials.telegram}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hover:text-[#c6f35c] transition-colors col-span-2"
-                        >
-                          Wakanda Deejays Telegram ↗
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (isAdminAuthenticated) {
-                            handleTabChange('admin');
-                          } else {
-                            setIsLoginModalOpen(true);
-                          }
-                        }}
-                        className="cursor-pointer px-4 py-2 rounded-md bg-[#c6f35c] hover:bg-[#a9dd3a] text-[#10291a] font-mono text-xs font-medium uppercase tracking-wider transition"
-                      >
-                        {isAdminAuthenticated ? 'Open Admin Dashboard →' : 'DJ Admin Login →'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Legal & Preferences Bar */}
-                <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#e7ebe8]/65">
-                  <span>
-                    &copy; {new Date().getFullYear()} DJ EMMA PRO · ALL RIGHTS RESERVED
-                  </span>
-
-                  <div className="flex flex-wrap items-center gap-5">
-                    <button
-                      type="button"
-                      onClick={() => handleTabChange('terms-conditions')}
-                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
-                    >
-                      Terms &amp; Conditions
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleTabChange('privacy-policy')}
-                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
-                    >
-                      Privacy Policy
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsCookiePreferencesOpen(true)}
-                      className="cursor-pointer hover:text-[#c6f35c] transition-colors"
-                    >
-                      Cookie Preferences
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </footer>
+            {/* Velia Section 4: CTA Banner & Editorial Footer */}
+            <VeliaCtaFooter
+              artist={artist}
+              isAdmin={isAdminAuthenticated}
+              onJumpToSection={scrollToSection}
+              onTabChange={handleTabChange}
+              onOpenAdmin={openAdminAction}
+              onOpenCookiePreferences={() => setIsCookiePreferencesOpen(true)}
+            />
           </main>
         )}
 
-        {/* Admin Login Modal (Preserved Dark Theme via .admin-surface) */}
+        {/* Global Persistent Audio Player */}
+        <GlobalAudioPlayer />
+
+        {/* Admin Login Modal */}
         <div className="admin-surface">
           <AdminLoginModal
             isOpen={isLoginModalOpen}

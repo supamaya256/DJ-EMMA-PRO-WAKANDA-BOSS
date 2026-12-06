@@ -30,7 +30,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Helper to read cached comments from localStorage
   const getCachedComments = (id: string): Comment[] => {
     try {
       const raw = localStorage.getItem(`dj_emma_comments_${id}`);
@@ -38,28 +37,20 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed;
       }
-    } catch {
-      // Ignore JSON error
-    }
+    } catch {}
     return [];
   };
 
-  // Helper to persist cached comments
   const setCachedComments = (id: string, list: Comment[]) => {
     try {
       localStorage.setItem(`dj_emma_comments_${id}`, JSON.stringify(list));
-      
-      // Also update counts in localStorage
       const countsRaw = localStorage.getItem('dj_emma_comment_counts') || '{}';
       const counts = JSON.parse(countsRaw);
       counts[id] = list.length;
       localStorage.setItem('dj_emma_comment_counts', JSON.stringify(counts));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
   };
 
-  // Load comments whenever modal opens for targetId
   useEffect(() => {
     if (!isOpen || !targetId) return;
 
@@ -68,7 +59,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    // Initial instant hydrate from localStorage cache to prevent flicker
     const cached = getCachedComments(targetId);
     if (cached.length > 0) {
       setComments(cached);
@@ -76,7 +66,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
 
     const loadComments = async () => {
       try {
-        // 1. Primary: Direct query to Supabase Cloud
         const { data, error } = await supabase
           .from('comments')
           .select('*')
@@ -93,15 +82,10 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
             createdAt: item.created_at || new Date().toISOString(),
           }));
 
-          // Merge any locally pending comments that might not have reached Supabase yet
           const combinedMap = new Map<string, Comment>();
-          // Add Supabase comments first
           mapped.forEach((c) => combinedMap.set(c.id, c));
-          // Add local cached comments
           cached.forEach((c) => {
-            if (!combinedMap.has(c.id)) {
-              combinedMap.set(c.id, c);
-            }
+            if (!combinedMap.has(c.id)) combinedMap.set(c.id, c);
           });
 
           const finalList = Array.from(combinedMap.values()).sort(
@@ -116,7 +100,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
           return;
         }
 
-        // 2. Secondary: Fallback to local server API (for local dev mode)
         const res = await fetch(`/api/comments?targetId=${encodeURIComponent(targetId)}`).catch(() => null);
         if (res && res.ok) {
           const serverData = await res.json();
@@ -136,7 +119,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
           }
         }
 
-        // 3. Keep cached comments if both remote options failed
         if (isMounted && cached.length > 0) {
           setComments(cached);
         }
@@ -183,7 +165,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
       createdAt: new Date().toISOString(),
     };
 
-    // Immediately update UI so user has instant feedback without page refresh
     const updatedList = [newComment, ...comments];
     setComments(updatedList);
     setCachedComments(targetId, updatedList);
@@ -191,7 +172,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
     setContent('');
 
     try {
-      // 1. Direct Supabase insert
       const { error: insertErr } = await supabase.from('comments').insert({
         id: newComment.id,
         target_id: newComment.targetId,
@@ -202,14 +182,11 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
       });
 
       if (!insertErr) {
-        setSuccessMsg('Your comment has been posted to Supabase!');
+        setSuccessMsg('Your comment has been posted!');
         setTimeout(() => setSuccessMsg(null), 3500);
         return;
       }
 
-      console.warn('Supabase comment insert note:', insertErr.message);
-
-      // 2. Server API fallback if available
       await fetch('/api/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -224,7 +201,6 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
       setSuccessMsg('Your comment has been posted!');
       setTimeout(() => setSuccessMsg(null), 3500);
     } catch {
-      // UI is already updated via local state & cache, confirm to user
       setSuccessMsg('Your comment has been saved!');
       setTimeout(() => setSuccessMsg(null), 3500);
     } finally {
@@ -251,34 +227,34 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   const getTypeLabel = () => {
     switch (targetType) {
       case 'live':
-        return 'LIVE MIX';
+        return 'Live Mix';
       case 'nonstop':
-        return 'NONSTOP';
+        return 'Nonstop';
       default:
-        return 'NEWS POST';
+        return 'News Post';
     }
   };
 
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#10291a]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#2a1a12]/70 backdrop-blur-sm"
     >
       <div
-        className="relative w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-[#ffffff] text-[#10291a] border border-[rgba(16,41,26,0.2)] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg max-h-[90vh] flex flex-col rounded-[26px] bg-[#faf5ee] text-[#2a1a12] border border-[rgba(42,26,18,0.16)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[rgba(16,41,26,0.12)] bg-[#f6f7f4] shrink-0">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[rgba(42,26,18,0.1)] bg-[#ece3d7] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 pr-3">
-            <div className="w-8 h-8 rounded-lg bg-[#10291a] text-[#c6f35c] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#3b2116] text-[#f2c94c] flex items-center justify-center shrink-0">
               <MessageSquare className="w-4 h-4" />
             </div>
             <div className="truncate">
-              <span className="text-[10px] font-mono font-medium tracking-[0.18em] uppercase text-[#4f8a12] block">
-                {getTypeLabel()} · COMMENTS ({comments.length})
+              <span className="text-[11px] font-medium text-[#d4612f] block">
+                {getTypeLabel()} · Comments ({comments.length})
               </span>
-              <h3 className="text-sm sm:text-base font-semibold text-[#10291a] truncate uppercase" title={targetTitle}>
+              <h3 className="text-sm sm:text-base font-medium text-[#2a1a12] truncate" title={targetTitle}>
                 {targetTitle}
               </h3>
             </div>
@@ -287,7 +263,7 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a] transition shrink-0 cursor-pointer"
+            className="p-2 rounded-full bg-[#3b2116] hover:bg-[#d4612f] text-white transition shrink-0 cursor-pointer"
             aria-label="Close comments"
           >
             <X className="w-4 h-4" />
@@ -295,43 +271,41 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
         </div>
 
         {/* Comments List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 min-h-[160px] bg-[#ffffff]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 min-h-[160px] bg-[#faf5ee]">
           {loading && comments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-[#6a7a6f] gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-[#4f8a12]" />
+            <div className="flex flex-col items-center justify-center py-12 text-[#5b4a3f] gap-2">
+              <Loader2 className="w-6 h-6 animate-spin text-[#d4612f]" />
               <span className="text-xs font-medium">Loading comments...</span>
             </div>
           ) : comments.length === 0 ? (
-            <div className="text-center py-10 space-y-2 text-[#6a7a6f]">
+            <div className="text-center py-10 space-y-2 text-[#5b4a3f]">
               <MessageSquare className="w-8 h-8 mx-auto opacity-50" />
-              <p className="text-sm font-semibold text-[#10291a] uppercase">No comments yet</p>
-              <p className="text-xs">
-                Be the first to share your thoughts for DJ EMMA PRO!
-              </p>
+              <p className="text-sm font-medium text-[#2a1a12]">No comments yet</p>
+              <p className="text-xs">Be the first to share your thoughts for DJ EMMA PRO.</p>
             </div>
           ) : (
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="p-3.5 rounded-xl bg-[#f6f7f4] border border-[rgba(16,41,26,0.1)] space-y-1.5"
+                className="p-3.5 rounded-xl bg-[#f6f0e7] border border-[rgba(42,26,18,0.08)] space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#10291a] text-[#c6f35c] flex items-center justify-center text-[10px] font-bold uppercase">
+                    <div className="w-6 h-6 rounded-full bg-[#3b2116] text-[#f2c94c] flex items-center justify-center text-[10px] font-semibold uppercase">
                       {comment.authorName ? comment.authorName.charAt(0).toUpperCase() : 'W'}
                     </div>
-                    <span className="text-xs font-semibold text-[#10291a]">
+                    <span className="text-xs font-medium text-[#2a1a12]">
                       {comment.authorName || 'Wakanda Fan'}
                     </span>
                   </div>
 
-                  <span className="text-[10px] text-[#6a7a6f] flex items-center gap-1 font-mono">
+                  <span className="text-[11px] text-[#5b4a3f] flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {formatCommentTime(comment.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#2c4434] pl-8 whitespace-pre-line leading-relaxed">
+                <p className="text-xs text-[#5b4a3f] pl-8 whitespace-pre-line leading-relaxed">
                   {comment.content}
                 </p>
               </div>
@@ -340,16 +314,16 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
         </div>
 
         {/* Comment Posting Form */}
-        <form onSubmit={handleSubmit} className="p-4 border-t border-[rgba(16,41,26,0.12)] bg-[#f6f7f4] shrink-0 space-y-2.5">
+        <form onSubmit={handleSubmit} className="p-4 border-t border-[rgba(42,26,18,0.1)] bg-[#ece3d7] shrink-0 space-y-2.5">
           {errorMsg && (
-            <div className="text-[11px] text-red-700 bg-red-100 rounded-md border border-red-300 px-3 py-1.5 flex items-center gap-1.5">
+            <div className="text-[11px] text-red-800 bg-red-100 rounded-lg border border-red-300 px-3 py-1.5 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
           {successMsg && (
-            <div className="text-[11px] text-[#10291a] bg-[#c6f35c]/35 rounded-md border border-[#4f8a12]/40 px-3 py-1.5 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#4f8a12]" />
+            <div className="text-[11px] text-[#2a1a12] bg-[#f2c94c]/30 rounded-lg border border-[#d4612f]/40 px-3 py-1.5 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#d4612f]" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -360,7 +334,7 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             maxLength={40}
-            className="w-full px-3 py-2 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12]"
+            className="w-full px-3 py-2 rounded-lg bg-[#faf5ee] border border-[rgba(42,26,18,0.14)] text-xs text-[#2a1a12] placeholder-[#8a7a6e] focus:outline-none focus:border-[#d4612f]"
           />
 
           <div className="flex gap-2">
@@ -370,28 +344,28 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
               onChange={(e) => setContent(e.target.value)}
               rows={2}
               maxLength={400}
-              className="flex-1 px-3 py-2 rounded-lg bg-[#ffffff] border border-[rgba(16,41,26,0.16)] text-xs text-[#10291a] placeholder-[#6a7a6f] focus:outline-none focus:border-[#4f8a12] resize-none"
+              className="flex-1 px-3 py-2 rounded-lg bg-[#faf5ee] border border-[rgba(42,26,18,0.14)] text-xs text-[#2a1a12] placeholder-[#8a7a6e] focus:outline-none focus:border-[#d4612f] resize-none"
             />
 
             <button
               type="submit"
               disabled={submitting || !content.trim()}
-              className="self-end px-4 py-2.5 rounded-lg bg-[#10291a] hover:bg-[#c6f35c] text-white hover:text-[#10291a] font-mono font-medium text-xs uppercase tracking-wider flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="self-end px-4 py-2.5 rounded-full bg-[#3b2116] hover:bg-[#d4612f] text-[#f6ede2] font-medium text-xs flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 text-[#f2c94c]" />
                   <span>Post</span>
                 </>
               )}
             </button>
           </div>
 
-          <div className="text-[10px] text-[#6a7a6f] flex items-center justify-between px-0.5 font-mono">
+          <div className="text-[11px] text-[#5b4a3f] flex items-center justify-between px-0.5">
             <span>Anyone can comment · No login required</span>
-            <span>{content.length}/400</span>
+            <span className="tabular-nums">{content.length}/400</span>
           </div>
         </form>
       </div>
